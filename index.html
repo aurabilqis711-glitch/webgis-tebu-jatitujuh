@@ -2,43 +2,39 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8"><title>WebGIS Sebaran Tebu Jatitujuh</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- Library Peta -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <scriptsrc="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- Library Peta Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <style>body { margin: 0; padding: 0; font-family: Arial, sans-serif; }
-  #map { width:100%; height: 100vh; }
-  
-  .info-box {
-  background: white; padding: 15px; border-radius: 8px;
-  box-shadow: 0 0 15px rgba(0,0,0,0.2);
-  position: absolute; top: 10px; left: 50px; z-index: 1000;
+  <style>
+  body { margin: 0; padding: 0; font-family: Arial, sans-serif; }
+  #map { width: 100%; height: 100vh; }.info-box {
+  background: white;padding: 15px; border-radius: 8px;box-shadow: 0 0 15px rgba(0,0,0,0.2);position: absolute; top: 10px; left: 50px; z-index: 1000;
   }
-  .info-box h3 { margin: 0 0 5px 0; font-size: 16px; color:#333; }
-  .info-box p { margin: 0; font-size: 12px; color: #666; }
-  </style></head>
+  .info-box h3 { margin: 0 0 5px 0; font-size: 16px; color: #333; }
+  .info-box p { margin: 0; font-size: 12px; color: #666; }</style>
+</head>
 <body>
 
-  <!-- Kotak Informasidi Pojok Kiri -->
-  <div class="info-box">
-  <h3>Peta Klasifikasi Tebu</h3><p>Kecamatan Jatitujuh, Majalengka</p></div>
+  <!-- KotakInformasi -->
+  <div class="info-box"><h3>Peta Klasifikasi Tebu</h3>
+  <p>Kecamatan Jatitujuh, Majalengka</p>
+  </div>
 
   <!-- Area Peta -->
   <div id="map"></div>
 
-  <!-- Script Utama Peta -->
+  <!-- Script Peta -->
   <script>
-  // 1. InisialisasiPeta (Koordinat Jatitujuh)
-  var map =L.map('map').setView([-6.65, 108.21], 13);
-
-  // 2. Tampilkan Peta Dasar (OpenStreetMap)
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  // 1. Inisialisasi Peta (Titik tengah di Jatitujuh)
+  var map = L.map('map').setView([-6.65, 108.21], 13);// 2. Peta Dasar (OpenStreetMap)L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap contributors'
-  }).addTo(map);// 3. Memasukkan Gambar Peta Tebu dari GitHub Bapak/Ibu
-  // Keterangan: Pastikan nama file di GitHub adalah "Peta_Tebu.jpg" (sesuaikan dengan ekstensinya)var imageUrl = 'Peta_Tebu.jpg';// Batas wilayah gambar (BoundingBox) - Sementara pakai ukuran default Jatitujuh
-  // *Nanti kita akan sesuaikan batas ini agar letaknya pas di peta dunia.
-  var imageBounds = [[-6.70, 108.15], [-6.60, 108.28]];
+  }).addTo(map);
 
-  L.imageOverlay(imageUrl, imageBounds).addTo(map);</script>
+  // 3. Memasukkan Gambar Peta Tebu dari GitHub
+  var imageUrl = 'Peta_Tebu.jpg';
+
+   // Batas wilayah gambar
+  var imageBounds =[[-6.70, 108.15], [-6.60, 108.28]];L.imageOverlay(imageUrl, imageBounds).addTo(map);
+  </script>
 </body>
-</html>
+</html>```
