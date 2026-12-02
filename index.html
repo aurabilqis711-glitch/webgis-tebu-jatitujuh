@@ -1,88 +1,209 @@
+<!-- File: index.html -->
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>WebGIS Klasifikasi Tebu Jatitujuh</title>
 
-  <!--Library Peta Leaflet -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <style>
-  body{ margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
   #map { width: 100%; height: 100vh; }
-  
-  /* Kotak Judul */
+
   .info-box {
-  background: white; padding: 15px;border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+  background: #fff; padding: 14px 18px; border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,.3);
   position: absolute; top: 10px; left: 50px; z-index: 1000;
   }
-  .info-box h3 { margin: 0 0 5px 0; font-size: 18px; color: #2c3e50; }
-  .info-box p { margin: 0; font-size: 14px;color: #555; }
+  .info-box h3 { margin: 0 0 4px; font-size: 18px; color: #2c3e50; }
+  .info-box p  { margin: 0; font-size: 13px; color: #555; }
 
-  /* ✨ TRIK PAMUNGKASMENGHILANGKAN LATAR HITAM ✨ */
-  .custom-image {
-  mix-blend-mode: multiply; /*Mengubah hitam menjadi transparan, tapiwarna asli tetap cerah */
-  filter: brightness(1.1) contrast(1.1); /* Menajamkanwarna */
-  opacity: 0.9;
-  }
-
-  /* Kotak Legenda */
   .legend {
-  background: white; padding: 10px; border-radius: 8px;box-shadow: 0 4px 6px rgba(0,0,0,0.3);position: absolute; bottom: 30px; right: 20px; z-index: 1000;
-  font-size: 13px; line-height: 1.5;
+   background: #fff; padding: 10px 12px; border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,.3);
+  position: absolute; bottom: 30px; right: 20px; z-index: 1000;
+  font-size: 13px; line-height: 1.7;
   }
-  .legend h4 {margin: 0 0 8px 0; text-align: center;font-size: 14px; }
-  .legend-color { display: inline-block; width: 15px; height:15px; margin-right: 5px; vertical-align: middle; border: 1px solid #333; }
+  .legend h4 { margin: 0 0 8px; text-align: center; font-size: 14px; color: #2c3e50; }
+  .legend-color {
+  display: inline-block; width: 15px; height: 15px; margin-right: 6px;
+  vertical-align: middle; border: 1px solid #333; border-radius: 2px;
+  }
+
+  #loading {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  background: rgba(255,255,255,.95); padding: 14px 22px; border-radius: 8px;
+   box-shadow: 0 4px 10px rgba(0,0,0,.25); z-index: 2000;
+  font-size: 14px; color: #2c3e50; text-align: center;
+  }
+
+  .popup-tbl { font-size: 13px; border-collapse: collapse; }
+  .popup-tbl td { padding: 2px 8px 2px 0; vertical-align: top; }
+  .popup-tbl td.lbl { color: #666; white-space: nowrap; }
+  .popup-tbl td.val { font-weight: 600; }
   </style>
 </head>
 <body>
 
-  <!-- Kotak Judul -->
   <div class="info-box">
   <h3>Peta Klasifikasi Tebu</h3>
-  <p>Kecamatan Jatitujuh, Majalengka</p>
+  <p>Kecamatan Jatitujuh, Majalengka &mdash; Fase Pertumbuhan</p>
   </div>
 
-  <!-- Kotak Legenda -->
   <div class="legend">
-  <h4>Klasifikasi</h4>
-  <div><spanclass="legend-color" style="background:green;"></span> Sangat Sesuai</div>
-  <div><span class="legend-color" style="background```html
-yellow;"></span> Sesuai</div>
-  <div><span class="legend-color" style="background: red;"></span> Tidak Sesuai</div>
+  <h4>Fase Pertumbuhan</h4>
+  <div id="legend-body">Memuat&hellip;</div>
   </div>
 
-  <!-- Area Peta -->
   <div id="map"></div>
+  <div id="loading">Memuat data peta&hellip;<br><small>mohon tunggu, file cukup besar</small></div>
 
   <script>
-  // 1. Inisialisasi Peta
+  // ===== 1. Inisialisasi peta =====
   var map = L.map('map').setView([-6.64, 108.22], 13);
 
-  // 2. Peta Dasar (OpenStreetMap)
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '&copy; OpenStreetMap contributors'
+  attribution: '&copy; OpenStreetMap contributors',
+  maxZoom: 19
   }).addTo(map);
 
-  // 3. Memasukkan Gambar Peta Tebu
-  var imageUrl = 'Peta_Tebu.jpg';
-  var imageBounds = [[-6.67, 108.19], [-6.61, 108.25]]; 
-
-  // Memanggil gambar dengan kelas 'custom-image'
-  L.imageOverlay(imageUrl, imageBounds, {
-  className: 'custom-image',
-  interactive: true,
-  opacity: 0.9
-  }).addTo(map);
-
-  // 4. Skala Peta (Kiri Bawah)
   L.control.scale({ position: 'bottomleft', metric: true, imperial: false }).addTo(map);
 
-  // 5. Zoom Peta ke area gambar
-  map.fitBounds(imageBounds);
+  // ===== 2. Palet warna per fase =====
+  var WARNA = {
+  'Bera':  '#C8A165',
+  'Pertunasan':  '#A8D5A2',
+  'Pemanjangan': '#4CAF50',
+  'Kemasakkan':  '#1B5E20'
+  };
+  var WARNA_DEFAULT = '#999999';
+  var URUTAN = ['Bera', 'Pertunasan', 'Pemanjangan', 'Kemasakkan'];
+
+  function warnaFase(nama) {
+  if (!nama) return WARNA_DEFAULT;
+  var kunci = String(nama).trim().toLowerCase();
+  for (var k in WARNA) {
+  if (k.toLowerCase() === kunci) return WARNA[k];
+  }
+  return WARNA_DEFAULT;
+  }
+
+  // ===== 3. Hitung luas dari geometri (lintang bola) =====
+  // Dipakai karena kolom Luas_ha bawaan QGIS sudah tidak valid
+  // setelah proses dissolve.
+  var R_EARTH = 6378137;
+
+  function luasRing(ring) {
+  if (!ring || ring.length < 3) return 0;
+  var total = 0;
+  for (var i = 0; i < ring.length - 1; i++) {
+  var p1 = ring[i], p2 = ring[i + 1];
+  var lon1 = p1[0] * Math.PI / 180, lat1 = p1[1] * Math.PI / 180;
+  var lon2 = p2[0] * Math.PI / 180, lat2 = p2[1] * Math.PI / 180;
+  total += (lon2 - lon1) * (2 + Math.sin(lat1) + Math.sin(lat2));
+  }
+  return Math.abs(total) * R_EARTH * R_EARTH / 2;
+  }
+
+  function luasGeometriHa(geom) {
+  if (!geom || !geom.coordinates) return 0;
+  var m2 = 0;
+
+  if (geom.type === 'Polygon') {
+  m2 += luasRing(geom.coordinates[0]);
+  for (var i = 1; i < geom.coordinates.length; i++) m2 -= luasRing(geom.coordinates[i]);
+  } else if (geom.type === 'MultiPolygon') {
+  geom.coordinates.forEach(function (poly) {
+  m2 += luasRing(poly[0]);
+  for (var j = 1; j < poly.length; j++) m2 -= luasRing(poly[j]);
+  });
+  }
+  return m2 / 10000; // m2 -> hektar
+  }
+
+  function formatHa(ha) {
+  if (ha >= 100) return ha.toFixed(1).replace('.', ',') + ' ha';
+   if (ha >= 1)  return ha.toFixed(2).replace('.', ',') + ' ha';
+   return ha.toFixed(3).replace('.', ',') + ' ha';
+  }
+
+  // ===== 4. Legenda dibuat otomatis dari data =====
+  function renderLegenda(totals) {
+  var html = '';
+  var totalSemua = 0;
+
+  URUTAN.forEach(function (nama) {
+  var ha = totals[nama.toLowerCase()] || 0;
+   totalSemua += ha;
+  if (ha <= 0) return; // kelas yang tidak ada di data dilewati
+  html += '<div><span class="legend-color" style="background:' + WARNA[nama] + '"></span>' +
+  nama + ' <span style="color:#777">(' + formatHa(ha) + ')</span></div>';
+  });
+
+  html += '<div style="margin-top:6px;border-top:1px solid #ddd;padding-top:6px;">' +
+  'Total <b>' + formatHa(totalSemua) + '</b></div>';
+
+  document.getElementById('legend-body').innerHTML = html;
+  }
+
+  // ===== 5. Muat GeoJSON =====
+  var layerTebu = null;
+
+  fetch('Tebu_dissolve.geojson')
+  .then(function (res) {
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+  })
+  .then(function (data) {
+
+  var totals = {};
+
+  layerTebu = L.geoJSON(data, {
+  style: function (feature) {
+  var fase = (feature.properties || {}).Kelas_Fase || '';
+  return {
+  color: '#2b2b2b',
+  weight: 0.6,
+    opacity: 0.8,
+  fillColor: warnaFase(fase),
+   fillOpacity: 0.85
+  };
+  },
+  onEachFeature: function (feature, layer) {
+  var p = feature.properties || {};
+  var fase = p.Kelas_Fase || 'Tidak diketahui';
+  var luas = luasGeometriHa(feature.geometry);
+
+  var kunci = String(fase).trim().toLowerCase();
+  totals[kunci] = (totals[kunci] || 0) + luas;
+
+  var isi =
+  '<table class="popup-tbl">' +
+  '<tr><td class="lbl">Fase</td><td class="val">' + fase + '</td></tr>' +
+  '<tr><td class="lbl">Luas</td><td class="val">' + formatHa(luas) + '</td></tr>' +
+  '</table>';
+
+  layer.bindPopup(isi);
+    layer.on('mouseover', function () { layer.openPopup(); });
+  }
+  }).addTo(map);
+
+  // Zoom otomatis ke batas data
+  map.fitBounds(layerTebu.getBounds(), { padding: [20, 20] });
+
+  renderLegenda(totals);
+  document.getElementById('loading').style.display = 'none';
+  })
+  .catch(function (err) {
+  document.getElementById('loading').innerHTML =
+  'Gagal memuat <b>Tebu_dissolve.geojson</b><br>' +
+  '<small>' + err.message + '</small><br>' +
+  '<small>Periksa nama file huruf besar/kecil.</small>';
+  console.error(err);
+  });
   </script>
 
 </body>
