@@ -1,212 +1,216 @@
-<!-- File: index.html -->
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1.0">
-  <title>WebGIS Klasifikasi Tebu Jatitujuh</title>
-
-  <linkrel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-  <style>body { margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-  #map { width: 100%;height: 100vh; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebGIS Klasifikasi Tebu Jatitujuh</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  body { margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  #map { width: 100%; height: 100vh; }
 
   .info-box {
   background: #fff; padding: 14px 18px; border-radius: 8px;
   box-shadow: 0 4px 6px rgba(0,0,0,.3);
   position: absolute; top: 10px; left: 50px; z-index: 1000;
   }
-  .info-box h3 { margin: 0 0 4px; font-size:18px; color: #2c3e50; }
-  .info-box p  {margin: 0; font-size: 13px; color: #555; }
+  .info-box h3 { margin: 0 0 4px; font-size: 18px; color: #2c3e50; }
+  .info-box p { margin: 0; font-size: 13px; color: #555; }
 
   .legend {
-  background: #fff; padding: 10px 12px; border-radius: 8px;box-shadow: 0 4px 6px rgba(0,0,0,.3);position: absolute; bottom:30px; right: 20px; z-index: 1000;
+  background: #fff; padding: 10px 12px; border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,.3);
+  position: absolute; bottom: 30px; right: 20px; z-index: 1000;
   font-size: 13px; line-height: 1.7;
   }
-  .legend h4 { margin: 0 0 8px; text-align:center; font-size: 14px; color: #2c3e50;}
+  .legend h4 { margin: 0 0 8px; text-align: center; font-size: 14px; color: #2c3e50; }
   .legend-color {
   display: inline-block; width: 15px; height: 15px; margin-right: 6px;
-  vertical-align: middle; border: 1px solid #333; border-radius: 2px;}
+  vertical-align: middle; border: 1px solid #333; border-radius: 2px;
+  }
+
+  .btn-reset {
+  position: absolute; top: 10px; right: 20px; z-index: 1000;
+  background: #fff; border: none; border-radius: 8px; cursor: pointer;
+  padding: 10px 14px; font-size: 13px; font-family: inherit;
+  box-shadow: 0 4px 6px rgba(0,0,0,.3); color: #2c3e50;
+  }
+  .btn-reset:hover { background: #f0f4f8; }
 
   #loading {
-  position: absolute;top: 50%; left: 50%; transform: translate(-50%,-50%);
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
   background: rgba(255,255,255,.95); padding: 14px 22px; border-radius: 8px;
   box-shadow: 0 4px 10px rgba(0,0,0,.25); z-index: 2000;
   font-size: 14px; color: #2c3e50; text-align: center;
   }
 
-  .popup-tbl { font-size: 13px;border-collapse: collapse; }
+  .popup-tbl { font-size: 13px; border-collapse: collapse; }
   .popup-tbl td { padding: 2px 8px 2px 0; vertical-align: top; }
   .popup-tbl td.lbl { color: #666; white-space: nowrap; }
   .popup-tbl td.val { font-weight: 600; }
-
-  /*Tombol "Tampilkan seluruh area" */
-  .btn-reset {
-  position: absolute; top: 10px; right: 20px; z-index: 1000;
-  background: #fff; border: none; border-radius:8px; cursor: pointer;
-  padding: 10px 14px; font-size: 13px; font-family: inherit;
-  box-shadow: 0 4px 6px rgba(0,0,0,.3); color: #2c3e50;
-  }
-  .btn-reset:hover { background: #f0f4f8; }
-  </style>
+</style>
 </head>
 <body>
 
-  <div class="info-box"><h3>Peta Klasifikasi Tebu</h3>
+<div class="info-box">
+  <h3>Peta Klasifikasi Tebu</h3>
   <p>Kecamatan Jatitujuh, Majalengka &mdash; Fase Pertumbuhan</p>
-  </div>
+</div>
 
-  <div class="legend">
-  <h4>Fase Pertumbuhan</h4><div id="legend-body">Memuat&hellip;</div>
-  </div>
+<div class="legend">
+  <h4>Fase Pertumbuhan</h4>
+  <div id="legend-body">Memuat&hellip;</div>
+</div>
 
-  <div id="map"></div><button class="btn-reset" id="btn-reset">Tampilkan seluruh area</button>
-  <divid="loading">Memuat data peta&hellip;<br><small>mohon tunggu, file cukup besar</small></div>
+<button class="btn-reset" id="btn-reset">Tampilkan seluruh area</button>
+<div id="map"></div>
+<div id="loading">Memuat data peta&hellip;<br><small>mohon tunggu, file cukup besar</small></div>
 
-  <script>
-  // ===== 1. Inisialisasi peta =====
-  // View tetapdi area Jatitujuh; tidak dipaksa fitBounds lagi agar
-  // tampilan tidak "melompat" saat dibuka.
-  var map = L.map('map').setView([-6.64, 108.22], 12);
+<script>
+window.onerror = function (pesan) {
+  var kotak = document.getElementById('loading');
+  if (kotak) kotak.innerHTML = 'Kesalahan skrip:<br><small>' + pesan + '</small>';
+};
 
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+// ===== 1. Peta dasar =====
+var map = L.map('map').setView([-6.64, 108.22], 12);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap contributors',
   maxZoom: 19
-  }).addTo(map);
+}).addTo(map);
 
-  L.control.scale({ position: 'bottomleft', metric: true, imperial: false }).addTo(map);
+L.control.scale({ position: 'bottomleft', metric: true, imperial: false }).addTo(map);
 
-  //===== 2. Palet warna per fase =====
-  var WARNA = {
-  'Bera':  '#C8A165','Pertunasan':  '#A8D5A2',
-  'Pemanjangan': '#4CAF50',
-  'Kemasakkan':  '#1B5E20'
-  };
-  var WARNA_DEFAULT = '#999999';
-  var URUTAN = ['Bera', 'Pertunasan','Pemanjangan', 'Kemasakkan'];
+// ===== 2. Palet warna =====
+var WARNA = {
+  bera: '#C8A165',
+  pertunasan: '#A8D5A2',
+  pemanjangan: '#4CAF50',
+  kemasakkan: '#1B5E20'
+};
+var WARNA_DEFAULT = '#999999';
+var URUTAN = ['Bera', 'Pertunasan', 'Pemanjangan', 'Kemasakkan'];
+var LUAS_MIN_HA = 0.05;
+var R_EARTH = 6378137;
 
-  // Ambang minimal luas (hektar) agar fragmenmikro sisa dissolve
-  // tidak ikut digambar. Ini penyebab peta terasa "pindah-pindah"
-  // saat zoom: fragmen kecil muncul-hilang.
-  var LUAS_MIN_HA = 0.05;
-
-  function warnaFase(nama) {
-  if (!nama)return WARNA_DEFAULT;
+function warnaFase(nama) {
+  if (!nama) return WARNA_DEFAULT;
   var kunci = String(nama).trim().toLowerCase();
-  for (var k in WARNA) {
-  if (k.toLowerCase() ===kunci```html
-  return WARNA[k];
-  }
-  returnWARNA_DEFAULT;
-  }
+  return WARNA[kunci] || WARNA_DEFAULT;
+}
 
-  // ===== 3. Hitung luas dari geometri (lintang bola) =====var R_EARTH = 6378137;
-
-  function luasRing(ring) {
+// ===== 3. Luas dari geometri =====
+function luasRing(ring) {
   if (!ring || ring.length < 3) return 0;
   var total = 0;
-  for(var i = 0; i < ring.length - 1; i++) {var p1 = ring[i], p2 = ring[i + 1];var lon1 = p1[0] * Math.PI / 180, lat1 =p1[1] * Math.PI / 180;
-  var lon2 = p2[0] * Math.PI / 180, lat2 = p2[1] * Math.PI / 180;
-  total += (lon2 - lon1) * (2+ Math.sin(lat1) + Math.sin(lat2));
-  }return Math.abs(total) * R_EARTH * R_EARTH / 2;
+  for (var i = 0; i < ring.length - 1; i++) {
+  var lon1 = ring[i][0] * Math.PI / 180;
+  var lat1 = ring[i][1] * Math.PI / 180;
+  var lon2 = ring[i + 1][0] * Math.PI / 180;
+  var lat2 = ring[i + 1][1] * Math.PI / 180;
+  total += (lon2 - lon1) * (2 + Math.sin(lat1) + Math.sin(lat2));
   }
+  return Math.abs(total) * R_EARTH * R_EARTH / 2;
+}
 
-  function luasGeometriHa(geom) {
+function luasGeometriHa(geom) {
   if (!geom || !geom.coordinates) return 0;
-  var m2 =0;
-
+  var m2 = 0;
   if (geom.type === 'Polygon') {
   m2 += luasRing(geom.coordinates[0]);
-  for (var i = 1; i< geom.coordinates.length; i++) m2 -= luasRing(geom.coordinates[i]);
-  } else if(geom.type === 'MultiPolygon') {
-  geom.coordinates.forEach(function (poly) {m2 += luasRing(poly[0]);
-  for (var j =1; j < poly.length; j++) m2 -= luasRing(poly[j]);
-  });
+  for (var i = 1; i < geom.coordinates.length; i++) {
+  m2 -= luasRing(geom.coordinates[i]);
+  }
+  } else if (geom.type === 'MultiPolygon') {
+  for (var a = 0; a < geom.coordinates.length; a++) {
+  var poli = geom.coordinates[a];
+  m2 += luasRing(poli[0]);
+  for (var b = 1; b < poli.length; b++) {
+  m2 -= luasRing(poli[b]);
+  }
+  }
   }
   return m2 / 10000;
-  }
+}
 
-  function formatHa(ha) {
+function formatHa(ha) {
   if (ha >= 100) return ha.toFixed(1).replace('.', ',') + ' ha';
-  if (ha >= 1)  return ha.toFixed(2).replace('.', ',') + ' ha';
+  if (ha >= 1) return ha.toFixed(2).replace('.', ',') + ' ha';
   return ha.toFixed(3).replace('.', ',') + ' ha';
+}
+
+// ===== 4. Legenda =====
+function renderLegenda(totals) {
+  var html = '';
+  var totalSemua = 0;
+  for (var i = 0; i < URUTAN.length; i++) {
+  var nama = URUTAN[i];
+  var ha = totals[nama.toLowerCase()] || 0;
+  if (ha <= 0) continue;
+  totalSemua += ha;
+  html += '<div><span class="legend-color" style="background:' + WARNA[nama.toLowerCase()] + '"></span>'
+  + nama + ' <span style="color:#777">(' + formatHa(ha) + ')</span></div>';
   }
-
-  // ===== 4. Legenda =====
-  function renderLegenda(totals) {var html = '';
-  var totalSemua = 0;URUTAN.forEach(function (nama) {
-  var ha = totals[nama.toLowerCase()] || 0;totalSemua += ha;
-  if (ha <= 0) return;
-  html += '<div><span class="legend-color" style="background:' + WARNA[nama] +'"></span>' +
-  nama + ' <span style="color:#777">(' + formatHa(ha) + ')</span></div>';
-  });
-
-  html += '<div style="margin-top:6px;border-top:1px solid #ddd;padding-top:6px;">' +
-  'Total <b>' + formatHa(totalSemua) + '</b></div>';
-
+  html += '<div style="margin-top:6px;border-top:1px solid #ddd;padding-top:6px;">'
+  + 'Total <b>' + formatHa(totalSemua) + '</b></div>';
   document.getElementById('legend-body').innerHTML = html;
-  }
+}
 
-  // ===== 5. MuatGeoJSON =====
-  var layerTebu = null;fetch('Tebu_dissolve.geojson')
+// ===== 5. Muat GeoJSON =====
+var layerTebu = null;
+
+fetch('Tebu_dissolve.geojson')
   .then(function (res) {
   if (!res.ok) throw new Error('HTTP ' + res.status);
-  returnres.json();
+  return res.json();
   })
-  .then(function (data){
-
+  .then(function (data) {
   var totals = {};
 
   layerTebu = L.geoJSON(data, {
-  // Saring fragmen mikro agar tidak membuat tampilan berkedipfilter: function (feature) {
-  returnluasGeometriHa(feature.geometry) >= LUAS_MIN_HA;
+  filter: function (feature) {
+  return luasGeometriHa(feature.geometry) >= LUAS_MIN_HA;
   },
-  style: function (feature){
+  style: function (feature) {
   var fase = (feature.properties || {}).Kelas_Fase || '';
   return {
-  color:'#2b2b2b',
+  color: '#2b2b2b',
   weight: 0.6,
   opacity: 0.8,
   fillColor: warnaFase(fase),
   fillOpacity: 0.85
   };
   },
-  onEachFeature:function (feature, layer) {
+  onEachFeature: function (feature, layer) {
   var p = feature.properties || {};
   var fase = p.Kelas_Fase || 'Tidak diketahui';
-  varluas = luasGeometriHa(feature.geometry);var kunci = String(fase).trim().toLowerCase();
+  var luas = luasGeometriHa(feature.geometry);
+  var kunci = String(fase).trim().toLowerCase();
   totals[kunci] = (totals[kunci] || 0) + luas;
 
-  var isi =
-  '<tableclass="popup-tbl">' +
-  '<tr><td class="lbl">Fase</td><td class="val">' + fase +'</td></tr>' +
-  '<tr><td class="l```html
-  '<tr><td class="lbl">Fase</td><td class="val">' + fase + '</td></tr>'+
-  '<tr><td class="lbl">Luas</td><tdclass="val">' + formatHa(luas) + '</td></tr>' +
-  '</table>';
-
+  var isi = '<table class="popup-tbl">'
+  + '<tr><td class="lbl">Fase</td><td class="val">' + fase + '</td></tr>'
+  + '<tr><td class="lbl">Luas</td><td class="val">' + formatHa(luas) + '</td></tr>'
+  + '</table>';
   layer.bindPopup(isi);
-  // CATATAN: hover-openPopup() dihapus di sini. Itulah penyebab
-  // popup muncul sendiri tanpa diklik.
   }
   }).addTo(map);
 
-  // Pengguna yang kendalikan, bukan kode.
-  document.getElementById('btn-reset').addEventListener('click',function () {
+  renderLegenda(totals);
+  document.getElementById('loading').style.display = 'none';
+
+  document.getElementById('btn-reset').addEventListener('click', function () {
   map.fitBounds(layerTebu.getBounds(), { padding: [20, 20] });
   });
-
-  renderLegenda(totals);
-  document.getElementById('loading').style.display= 'none';
   })
-  .catch(function (err) {document.getElementById('loading').innerHTML =
-  'Gagal memuat <b>Tebu_dissolve.geojson</b><br>' +
-  '<small>' + err.message + '</small><br>' +
-  '<small>Periksa nama file huruf besar/kecil.</small>';
+  .catch(function (err) {
+  document.getElementById('loading').innerHTML =
+  'Gagal memuat <b>Tebu_dissolve.geojson</b><br><small>' + err.message + '</small>';
   console.error(err);
   });
-  </script>
+</script>
 
 </body>
 </html>
