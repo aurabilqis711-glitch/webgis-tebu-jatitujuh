@@ -2,41 +2,40 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <title>WebGIS Klasifikasi Tebu Jatitujuh</title>
 
-  <!-- Library Peta Leaflet -->
+  <!--Library Peta Leaflet -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <style>
-  body { margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body{ margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
   #map { width: 100%; height: 100vh; }
   
   /* Kotak Judul */
   .info-box {
-  background: white; padding: 15px; border-radius: 8px;
+  background: white; padding: 15px;border-radius: 8px;
   box-shadow: 0 4px 6px rgba(0,0,0,0.3);
   position: absolute; top: 10px; left: 50px; z-index: 1000;
   }
   .info-box h3 { margin: 0 0 5px 0; font-size: 18px; color: #2c3e50; }
-  .info-box p { margin: 0; font-size: 14px; color: #555; }
+  .info-box p { margin: 0; font-size: 14px;color: #555; }
 
-  /* ✨ TRIK MENGHILANGKAN LATAR HITAM ✨ */
+  /* ✨ TRIK PAMUNGKASMENGHILANGKAN LATAR HITAM ✨ */
   .custom-image {
-  mix-blend-mode: screen; /* Membuat warna hitam menjadi transparan */
-  opacity: 0.85; /* Sedikit transparan agar jalanan di bawahnya tetap terlihat */
+  mix-blend-mode: multiply; /*Mengubah hitam menjadi transparan, tapiwarna asli tetap cerah */
+  filter: brightness(1.1) contrast(1.1); /* Menajamkanwarna */
+  opacity: 0.9;
   }
 
   /* Kotak Legenda */
   .legend {
-  background: white; padding: 10px; border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-  position: absolute; bottom: 30px; right: 20px; z-index: 1000;
+  background: white; padding: 10px; border-radius: 8px;box-shadow: 0 4px 6px rgba(0,0,0,0.3);position: absolute; bottom: 30px; right: 20px; z-index: 1000;
   font-size: 13px; line-height: 1.5;
   }
-  .legend h4 { margin: 0 0 8px 0; text-align: center; font-size: 14px; }
-  .legend-color { display: inline-block; width: 15px; height: 15px; margin-right: 5px; vertical-align: middle; border: 1px solid #333; }
+  .legend h4 {margin: 0 0 8px 0; text-align: center;font-size: 14px; }
+  .legend-color { display: inline-block; width: 15px; height:15px; margin-right: 5px; vertical-align: middle; border: 1px solid #333; }
   </style>
 </head>
 <body>
@@ -50,8 +49,9 @@
   <!-- Kotak Legenda -->
   <div class="legend">
   <h4>Klasifikasi</h4>
-  <div><span class="legend-color" style="background: green;"></span> Sangat Sesuai</div>
-  <div><span class="legend-color" style="background: yellow;"></span> Sesuai</div>
+  <div><spanclass="legend-color" style="background:green;"></span> Sangat Sesuai</div>
+  <div><span class="legend-color" style="background```html
+yellow;"></span> Sesuai</div>
   <div><span class="legend-color" style="background: red;"></span> Tidak Sesuai</div>
   </div>
 
@@ -59,7 +59,7 @@
   <div id="map"></div>
 
   <script>
-  // 1. Inisialisasi Peta (Diarahkan tepat ke Jatitujuh)
+  // 1. Inisialisasi Peta
   var map = L.map('map').setView([-6.64, 108.22], 13);
 
   // 2. Peta Dasar (OpenStreetMap)
@@ -69,21 +69,19 @@
 
   // 3. Memasukkan Gambar Peta Tebu
   var imageUrl = 'Peta_Tebu.jpg';
-  
-  // Koordinat posisi gambar (Disesuaikan agar pas di Jatitujuh)
-  var imageBounds = [[-6.67, 108.19], [-6.61, 108.25]];
-  
-    // Memanggil gambar dengan kelas 'custom-image' (menghilangkan latar hitam)
+  var imageBounds = [[-6.67, 108.19], [-6.61, 108.25]]; 
+
+  // Memanggil gambar dengan kelas 'custom-image'
   L.imageOverlay(imageUrl, imageBounds, {
   className: 'custom-image',
   interactive: true,
   opacity: 0.9
   }).addTo(map);
 
-  // 4. Tambahan: Skala Peta (Kiri Bawah)
+  // 4. Skala Peta (Kiri Bawah)
   L.control.scale({ position: 'bottomleft', metric: true, imperial: false }).addTo(map);
 
-  // 5. Tambahan: Zoom Peta ke area gambar
+  // 5. Zoom Peta ke area gambar
   map.fitBounds(imageBounds);
   </script>
 
