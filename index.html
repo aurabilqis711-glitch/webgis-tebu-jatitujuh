@@ -1,53 +1,72 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<Anthropic charset="UTF-8">
+<meta name="viewport"content="width=device-width, initial-scale=1.0">
 <title>WebGIS Klasifikasi Tebu Jatitujuh</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-  body { margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0;padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
   #map { width: 100%; height: 100vh; }
 
   .info-box {
-  background: #fff; padding: 14px 18px; border-radius: 8px;
+  background: #fff; padding:14px 18px; border-radius: 8px;
   box-shadow: 0 4px 6px rgba(0,0,0,.3);
   position: absolute; top: 10px; left: 50px; z-index: 1000;
   }
-  .info-box h3 { margin: 0 0 4px; font-size: 18px; color: #2c3e50; }
+  .info-box h3 { margin:0 0 4px; font-size: 18px; color: #2c3e50; }
   .info-box p { margin: 0; font-size: 13px; color: #555; }
 
   .legend {
   background: #fff; padding: 10px 12px; border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0,0,0,.3);
-  position: absolute; bottom: 30px; right: 20px; z-index: 1000;
-  font-size: 13px; line-height: 1.7;
-  }
-  .legend h4 { margin: 0 0 8px; text-align: center; font-size: 14px; color: #2c3e50; }
+  box-shadow: 0 4px 6pxrgba(0,0,0,.3);
+  position: absolute; bottom: 30px; right: 20px; z-index: 1000;font-size: 13px; line-height: 1.7;
+  }.legend h4 { margin: 0 0 8px; text-align: center; font-size: 14px; color: #2c3e50; }
   .legend-color {
   display: inline-block; width: 15px; height: 15px; margin-right: 6px;
   vertical-align: middle; border: 1px solid #333; border-radius: 2px;
   }
 
   .btn-reset {
-  position: absolute; top: 10px; right: 20px; z-index: 1000;
+  position:absolute; top: 10px; right: 20px; z-index: 1000;
+  background: #fff; border: none; border-radius: 8px; cursor: pointer;padding: 10px 14px; font-size: 13px; font-family: inherit;
+  box-shadow: 0 4px6px rgba(0,0,0,.3); color: #2c3e50;
+  }.btn-reset:hover { background: #f0f4f8; }
+
+  #panel-rekap {
+  position: absolute; top: 90px; left: 50px; z-index: 1000;
+  background: #fff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,.3);padding: 12px 16px; font-size: 13px;max-width: 320px;
+  max-height: 55vh; overflow-y: auto;
+  }
+  #panel-rekap table{ width: 100%; border-collapse: collapse; }
+  #panel-rekap th { color: #666; font-size: 12px; font-weight: 600; text-align: left; padding-bottom: 6px; }
+  #panel-rekap th.num { text-align: right; }#panel-rekap td { padding: 3px 0; }
+  #panel-rekap td.num { text-align: right;white-space: nowrap; }
+  #panel-rekap td.pct { text-align: right; color: #777; white-space: nowrap; }
+  #panel-rekap tr.total td { border-top: 1px solid #ddd; font-weight: 600; padding-top: 6px; }
+  #btn-unduh-rekap {
+  margin-top: 10px; width: 100%; padding: 8px; border: 1px solid #cfd8e3;
+  background: #f8fafc; border-radius: 6px; cursor: pointer;
+  font-family: inherit; font-size: 12px; color: #2c3e50;
+  }```html
+  #btn-unduh-rekap:hover { background: #eef2f7; }
+
+  #btn-buka-panel {position: absolute; top: 90px; left: 50px; z-index: 1000; display: none;
   background: #fff; border: none; border-radius: 8px; cursor: pointer;
   padding: 10px 14px; font-size: 13px; font-family: inherit;
   box-shadow: 0 4px 6px rgba(0,0,0,.3); color: #2c3e50;
   }
-  .btn-reset:hover { background: #f0f4f8; }
+  #btn-buka-panel:hover { background: #f0f4f8; }
 
   #loading {
-  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  position: absolute; top: 50%;left: 50%; transform: translate(-50%,-50%);
   background: rgba(255,255,255,.95); padding: 14px 22px; border-radius: 8px;
   box-shadow: 0 4px 10px rgba(0,0,0,.25); z-index: 2000;
-  font-size: 14px; color: #2c3e50; text-align: center;
-  }
-
-  .popup-tbl { font-size: 13px; border-collapse: collapse; }
+  font-size: 14px;color: #2c3e50; text-align: center;
+  }.popup-tbl { font-size: 13px; border-collapse: collapse; }
   .popup-tbl td { padding: 2px 8px 2px 0; vertical-align: top; }
-  .popup-tbl td.lbl { color: #666; white-space: nowrap; }
+  .popup-tbl td.lbl { color: #666;white-space: nowrap; }
   .popup-tbl td.val { font-weight: 600; }
 </style>
 </head>
@@ -58,12 +77,19 @@
   <p>Kecamatan Jatitujuh, Majalengka &mdash; Fase Pertumbuhan</p>
 </div>
 
-<div class="legend">
-  <h4>Fase Pertumbuhan</h4>
+<div class="legend"><h4>Fase Pertumbuhan</h4>
   <div id="legend-body">Memuat&hellip;</div>
+</div><div id="panel-rekap">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+  <b style="font-size:14px; color:#2c3e50;">Rekap Luas per Kelas</b>
+  <button id="btn-tutup-panel" style="border:none; background:none; cursor:pointer; font-size:16px; color:#888;" title="Tutup">&times;</button>
+  </div>
+  <div id="isi-rekap">Memuat&hellip;</div>
 </div>
 
+<button id="btn-buka-panel">Lihat rekap luas</button>
 <button class="btn-reset" id="btn-reset">Tampilkan seluruh area</button>
+
 <div id="map"></div>
 <div id="loading">Memuat data peta&hellip;<br><small>mohon tunggu, file cukup besar</small></div>
 
@@ -73,7 +99,7 @@ window.onerror = function (pesan) {
   if (kotak) kotak.innerHTML = 'Kesalahan skrip:<br><small>' + pesan + '</small>';
 };
 
-// ===== 1. Peta dasar =====
+// ===== 1.Peta dasar =====
 var map = L.map('map').setView([-6.64, 108.22], 12);
 
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -81,17 +107,15 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19
 }).addTo(map);
 
-L.control.scale({ position: 'bottomleft', metric: true, imperial: false }).addTo(map);
+L.control.scale({position: 'bottomleft', metric: true, imperial: false }).addTo(map);
 
-// ===== 2. Palet warna =====
+// ===== 2.Palet warna =====
 var WARNA = {
-  bera: '#C8A165',
-  pertunasan: '#A8D5A2',
-  pemanjangan: '#4CAF50',
+  bera:'#C8A165',
+  pertunasan: '#A8D5A2',pemanjangan: '#4CAF50',
   kemasakkan: '#1B5E20'
 };
-var WARNA_DEFAULT = '#999999';
-var URUTAN = ['Bera', 'Pertunasan', 'Pemanjangan', 'Kemasakkan'];
+var WARNA_DEFAULT = '#999999';var URUTAN = ['Bera', 'Pertunasan', 'Pemanjangan', 'Kemasakkan'];
 var LUAS_MIN_HA = 0.05;
 var R_EARTH = 6378137;
 
@@ -101,9 +125,10 @@ function warnaFase(nama) {
   return WARNA[kunci] || WARNA_DEFAULT;
 }
 
-// ===== 3. Luas dari geometri =====
+// ===== 3.Luas dari geometri =====
 function luasRing(ring) {
-  if (!ring || ring.length < 3) return 0;
+  if (!ring || ring.length <```javascript
+3) return 0;
   var total = 0;
   for (var i = 0; i < ring.length - 1; i++) {
   var lon1 = ring[i][0] * Math.PI / 180;
@@ -158,7 +183,84 @@ function renderLegenda(totals) {
   document.getElementById('legend-body').innerHTML = html;
 }
 
-// ===== 5. Muat GeoJSON =====
+// ===== 5. Panel rekap luas =====
+var totalsTebu = null;
+
+function renderRekap(totals) {
+  totalsTebu = totals;
+
+  var total = 0;
+  for (var i = 0; i < URUTAN.length; i++) {
+  total += totals[URUTAN[i].toLowerCase()] || 0;
+  }
+
+  var baris = '';
+  for (var j = 0; j < URUTAN.length; j++) {
+  var nama = URUTAN[j];
+  var ha = totals[nama.toLowerCase()] || 0;
+  if (ha <= 0) continue;
+  var persen = total > 0 ? (ha / total * 100) : 0;
+  baris += '<tr>'
+  + '<td><span class="legend-color" style="background:' + WARNA[nama.toLowerCase()] + '"></span>' + nama + '</td>'
+  + '<td class="num">' + formatHa(ha) + '</td>'
+  + '<td class="pct">' + persen.toFixed(1).replace('.', ',') + '%</td>'
+  + '</tr>';
+  }
+  baris += '<tr class="total">'
+  + '<td>Total</td>'
+  + '<td class="num">' + formatHa(total) + '</td>'
+  + '<td class="pct">100%</td>'
+  + '</tr>';
+
+  var html = '<table>'
+  + '<thead><tr><th>Kelas</th><th class="num">Luas</th><th class="num">Porsi</th></tr></thead>'
+  + '<tbody>' + baris + '</tbody></table>'
+  + '<button id="btn-unduh-rekap">Unduh rekap (CSV)</button>';
+
+  document.getElementById('isi-rekap').innerHTML = html;
+  document.getElementById('btn-unduh-rekap').addEventListener('click', unduhRekap);
+}
+
+function unduhRekap() {
+  if (!totalsTebu) return;
+
+  var total = 0;
+  for (var k in totalsTebu) total += totalsTebu[k];
+
+  var baris = ['Kelas_Fase;Luas_ha;Persentase'];
+  for (var i = 0; i < URUTAN.length; i++) {
+  var nama = URUTAN[i];
+  var ha = totalsTebu[nama.toLowerCase()] || 0;
+  if (ha <= 0) continue;
+  var persen = total > 0 ? (ha / total * 100) : 0;
+  baris.push(nama + ';'
+  + ha.toFixed(2).replace('.', ',') + ';'
+  + persen.toFixed(1).replace('.', ',') + '%');
+  }
+  baris.push('Total;' + total.toFixed(2).replace('.', ',') + ';100%');
+
+  var blob = new Blob(['\ufeff' + baris.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'Rekap_Luas_Tebu_Jatitujuh.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('btn-tutup-panel').addEventListener('click', function () {
+  document.getElementById('panel-rekap').style.display = 'none';
+  document.getElementById('btn-buka-panel').style.display = 'block';
+});
+
+document.getElementById('btn-buka-panel').addEventListener('click', function () {
+  document.getElementById('panel-rekap').style.display = 'block';
+  document.getElementById('btn-buka-panel').style.display = 'none';
+});
+
+// ===== 6. Muat GeoJSON =====
 var layerTebu = null;
 
 fetch('Tebu_dissolve.geojson')
@@ -199,6 +301,7 @@ fetch('Tebu_dissolve.geojson')
   }).addTo(map);
 
   renderLegenda(totals);
+  renderRekap(totals);
   document.getElementById('loading').style.display = 'none';
 
   document.getElementById('btn-reset').addEventListener('click', function () {
