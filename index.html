@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WebGIS Tata Kelola Lahan Tebu & Fase Pertumbuhan - Kec. Jatitujuh</title>
+  <title>WebGIS Lahan Tebu & Fase Pertumbuhan - Kec. Jatitujuh</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -66,6 +66,7 @@
     .kpi-card .angka { font-size: 14px; font-weight: 700; color: #16a34a; }
     .kpi-card .angka.merah { color: #dc2626; }
     .kpi-card .angka.biru { color: #0284c7; }
+    .kpi-card .angka.kuning { color: #d97706; }
     .kpi-card .label { font-size: 10.5px; color: #64748b; margin-top: 2px; }
 
     /* Tabel Rekap */
@@ -104,23 +105,24 @@
       box-shadow: 0 4px 10px rgba(0,0,0,.2);
     }
 
-    /* Popup Hitam 9 Indikator Kebun (Sesuai Desain) */
+    /* Popup Hitam 9 Indikator Kebun */
     .leaflet-popup-content-wrapper {
       background: #0a0a0a; color: #ffffff; border-radius: 8px; padding: 2px;
     }
     .leaflet-popup-tip { background: #0a0a0a; }
     .leaflet-popup-close-button { color: #94a3b8 !important; }
-    .popup-tbl { width: 265px; font-size: 12px; border-collapse: collapse; }
+    .popup-tbl { width: 275px; font-size: 12px; border-collapse: collapse; }
     .popup-tbl th {
       text-align: left; padding: 7px 6px; border-bottom: 1px solid #334155;
       color: #94a3b8; font-weight: 600;
     }
     .popup-tbl td { padding: 6px 6px; border-bottom: 1px solid #1e293b; vertical-align: top; }
-    .popup-tbl td.lbl { color: #cbd5e1; width: 48%; }
+    .popup-tbl td.lbl { color: #cbd5e1; width: 46%; }
     .popup-tbl td.val { font-weight: 600; text-align: right; color: #f8fafc; }
-    .prio-tinggi { color: #f87171 !important; }
-    .prio-sedang { color: #facc15 !important; }
-    .prio-rendah { color: #4ade80 !important; }
+    .status-panen { color: #38bdf8 !important; }
+    .status-sehat { color: #4ade80 !important; }
+    .status-rawat { color: #facc15 !important; }
+    .status-bera { color: #f87171 !important; }
 
     /* Label Nama Desa */
     .label-desa {
@@ -140,7 +142,7 @@
 
 <div class="info-box">
   <h3>Dashboard WebGIS Lahan Tebu</h3>
-  <p>Kecamatan Jatitujuh, Majalengka &mdash; Monitoring &amp; Tata Kelola</p>
+  <p>Kecamatan Jatitujuh, Majalengka &mdash; Monitoring Fase Pertumbuhan</p>
 </div>
 
 <div id="panel-sidebar">
@@ -166,24 +168,24 @@
     </div>
 
     <div class="filter-group">
-      <label for="filter-fase">2. Status Tebu vs Non-Tebu (Fase)</label>
+      <label for="filter-fase">2. Status Tebu vs Non-Tebu (Fase Pertumbuhan)</label>
       <select id="filter-fase">
         <option value="ALL">-- Semua (Tebu &amp; Non-Tebu/Bera) --</option>
         <option value="TEBU">Hanya Lahan Tebu Aktif (Fase 2, 3, 4)</option>
         <option value="1">Non-Tebu / Lahan Bera (Kelas 1)</option>
         <option value="2">Fase 2: Pertunasan (Tanaman Baru)</option>
-        <option value="3">Fase 3: Pemanjangan (Ratoon)</option>
+        <option value="3">Fase 3: Pemanjangan (Vegetatif)</option>
         <option value="4">Fase 4: Kemasakan (Siap Panen)</option>
       </select>
     </div>
 
     <div class="filter-group">
-      <label for="filter-prio">3. Prioritas Bongkar Ratoon</label>
-      <select id="filter-prio">
-        <option value="ALL">-- Semua Tingkat Prioritas --</option>
-        <option value="Tinggi">Prioritas Tinggi (Segera Bongkar)</option>
-        <option value="Sedang">Prioritas Sedang (Perlu Evaluasi)</option>
-        <option value="Rendah">Prioritas Rendah (Kondisi Optimal)</option>
+      <label for="filter-kondisi">3. Status Kesehatan (NDVI) &amp; Kesiapan Panen</label>
+      <select id="filter-kondisi">
+        <option value="ALL">-- Semua Kondisi Tanaman --</option>
+        <option value="PANEN_OPTIMAL">Siap Panen Optimal (Fase 4, NDVI &ge; 0,60)</option>
+        <option value="SEHAT">Pertumbuhan Vegetatif Sehat (NDVI &ge; 0,45)</option>
+        <option value="PERLU_RAWAT">Perlu Pemeliharaan / Stres (NDVI &lt; 0,45)</option>
       </select>
     </div>
 
@@ -198,17 +200,17 @@
       </div>
       <div class="kpi-card">
         <div class="angka biru" id="kpi-panen">0 ha</div>
-        <div class="label">Siap Panen (F4)</div>
+        <div class="label">Siap Panen (Fase 4)</div>
       </div>
       <div class="kpi-card">
-        <div class="angka merah" id="kpi-bongkar">0 petak</div>
-        <div class="label">Bongkar Ratoon Tinggi</div>
+        <div class="angka kuning" id="kpi-rawat">0 petak</div>
+        <div class="label">Perlu Pemeliharaan</div>
       </div>
     </div>
 
     <button class="btn-aksi btn-primary" id="btn-reset-filter">Reset Filter &amp; Tampilkan Semua</button>
     <p style="font-size:11px; color:#64748b; margin:8px 0 0; text-align:center;">
-      💡 <i>Klik petak di peta untuk melihat 9 indikator kebun</i>
+      💡 <i>Klik petak di peta untuk melihat detail fase &amp; rekomendasi</i>
     </p>
   </div>
 
@@ -224,11 +226,11 @@
   <div id="tab-user" class="tab-content">
     <div style="font-size:12px; color:#334155; line-height:1.55;">
       <p style="margin:0 0 8px;"><b>1. Manajer / Agronomis Kebun (PG Jatitujuh):</b><br>
-      Memantau indikator kesehatan tanaman (NDVI), umur tanam, keprasan, produktivitas, dan menentukan prioritas petak yang harus segera dibongkar ratoon.</p>
+      Memantau sebaran fase pertumbuhan, tingkat kehijauan tajuk (NDVI), estimasi umur, dan produktivitas untuk penjadwalan tebang-angkut pada petak Fase 4.</p>
       <p style="margin:0 0 8px;"><b>2. Penyuluh Pertanian (PPL) &amp; Petani:</b><br>
-      Mengidentifikasi petak fase kemasakan (siap panen) dan mengevaluasi lahan bera (non-tebu) per blok desa untuk jadwal tanam berikutnya.</p>
+      Mendeteksi petak Fase 2–3 dengan nilai NDVI rendah (&lt; 0,45) yang memerlukan pemeliharaan (pemupukan/pengairan) serta memantau lahan bera siap olah.</p>
       <p style="margin:0;"><b>3. Pemerintah Kecamatan / Desa:</b><br>
-      Memperoleh rekapitulasi spasial luas tanam tebu vs non-tebu di 15 desa Kecamatan Jatitujuh.</p>
+      Memperoleh rekapitulasi spasial luas tanam tebu vs non-tebu per kelurahan/desa di Kecamatan Jatitujuh.</p>
     </div>
   </div>
 </div>
@@ -237,7 +239,7 @@
 <button class="btn-reset" id="btn-reset">Zoom Seluruh Wilayah</button>
 
 <div class="legend">
-  <h4>Keterangan Lahan &amp; Batas</h4>
+  <h4>Fase Pertumbuhan &amp; Batas</h4>
   <div id="legend-body">Memuat&hellip;</div>
   <div style="margin-top:4px;"><span class="legend-color" style="background:transparent; border:1.5px dashed #0284c7;"></span>Batas Kelurahan / Desa</div>
 </div>
@@ -281,7 +283,7 @@ function bukaTab(idTab, tombol) {
   tombol.classList.add('active');
 }
 
-// ===== 3. Palet Warna & Helper Format =====
+// ===== 3. Palet Warna & Klasifikasi Kondisi Fase Pertumbuhan =====
 var WARNA = {
   1: '#C8A165', // Bera (Non-Tebu)
   2: '#A8D5A2', // Pertunasan
@@ -300,6 +302,39 @@ function formatHa(ha) {
   if (ha >= 100) return ha.toFixed(1).replace('.', ',') + ' ha';
   if (ha >= 1) return ha.toFixed(2).replace('.', ',') + ' ha';
   return ha.toFixed(3).replace('.', ',') + ' ha';
+}
+
+// Evaluasi status tata kelola berdasarkan Fase Pertumbuhan & Nilai NDVI
+function evaluasiKondisiPetak(props) {
+  var kelas = Number(props.Kelas) || 1;
+  var ndvi = Number(props.nilai_ndvi) || 0;
+
+  if (kelas === 1) {
+    return {
+      kode: 'BERA',
+      label: 'Lahan Bera (Siap Olah Tanam)',
+      css: 'status-bera'
+    };
+  }
+  if (kelas === 4 && ndvi >= 0.60) {
+    return {
+      kode: 'PANEN_OPTIMAL',
+      label: 'Siap Panen / Tebang Optimal',
+      css: 'status-panen'
+    };
+  }
+  if (ndvi < 0.45) {
+    return {
+      kode: 'PERLU_RAWAT',
+      label: 'Perlu Pemeliharaan (NDVI Rendah)',
+      css: 'status-rawat'
+    };
+  }
+  return {
+    kode: 'SEHAT',
+    label: 'Pertumbuhan Sehat / Optimal',
+    css: 'status-sehat'
+  };
 }
 
 // ===== 4. Load Batas Desa (btas_ds_jatitujuh.geojson) =====
@@ -374,16 +409,19 @@ function terapkanFilter(zoomOtomatis) {
 
   var selDesa = document.getElementById('filter-desa').value;
   var selFase = document.getElementById('filter-fase').value;
-  var selPrio = document.getElementById('filter-prio').value;
+  var selKondisi = document.getElementById('filter-kondisi').value;
 
   var fiturTersaring = rawDataPetak.features.filter(function (f) {
     var p = f.properties || {};
+    var statusPetak = evaluasiKondisiPetak(p);
+
     var cocokDesa = (selDesa === 'ALL') || (p.NAMOBJ === selDesa);
     var cocokFase = (selFase === 'ALL') ||
                     (selFase === 'TEBU' && Number(p.Kelas) >= 2) ||
                     (String(p.Kelas) === selFase);
-    var cocokPrio = (selPrio === 'ALL') || (p.prioritas === selPrio);
-    return cocokDesa && cocokFase && cocokPrio;
+    var cocokKondisi = (selKondisi === 'ALL') || (statusPetak.kode === selKondisi);
+
+    return cocokDesa && cocokFase && cocokKondisi;
   });
 
   if (layerTebu) {
@@ -392,14 +430,17 @@ function terapkanFilter(zoomOtomatis) {
   }
 
   var totals = { 1: 0, 2: 0, 3: 0, 4: 0 };
-  var jmlBongkarTinggi = 0;
+  var jmlPerluRawat = 0;
 
   fiturTersaring.forEach(function (f) {
     var p = f.properties || {};
     var k = Number(p.Kelas) || 1;
     var luas = Number(p.Luas_ha) || 0;
     totals[k] = (totals[k] || 0) + luas;
-    if (p.prioritas === 'Tinggi') jmlBongkarTinggi++;
+
+    if (evaluasiKondisiPetak(p).kode === 'PERLU_RAWAT') {
+      jmlPerluRawat++;
+    }
   });
 
   layerTebu = L.geoJSON({ type: 'FeatureCollection', features: fiturTersaring }, {
@@ -415,11 +456,7 @@ function terapkanFilter(zoomOtomatis) {
     },
     onEachFeature: function (feature, layer) {
       var p = feature.properties || {};
-      var prio = p.prioritas || '-';
-      var clsPrio = '';
-      if (prio === 'Tinggi') clsPrio = 'prio-tinggi';
-      else if (prio === 'Sedang') clsPrio = 'prio-sedang';
-      else if (prio === 'Rendah') clsPrio = 'prio-rendah';
+      var statusPetak = evaluasiKondisiPetak(p);
 
       var prodText = (p.produktiv !== undefined && p.produktiv !== null)
         ? String(p.produktiv).replace('.', ',') + ' Ton/ha' : '-';
@@ -436,7 +473,7 @@ function terapkanFilter(zoomOtomatis) {
         + '<tr><td class="lbl">Jumlah keprasan</td><td class="val">' + (p.keprasan || '-') + '</td></tr>'
         + '<tr><td class="lbl">Produktivitas</td><td class="val">' + prodText + '</td></tr>'
         + '<tr><td class="lbl">Nilai NDVI</td><td class="val">' + ndviText + '</td></tr>'
-        + '<tr><td class="lbl">Prioritas bongkar ratoon</td><td class="val ' + clsPrio + '">' + prio + '</td></tr>'
+        + '<tr><td class="lbl">Status &amp; Rekomendasi</td><td class="val ' + statusPetak.css + '">' + statusPetak.label + '</td></tr>'
         + '</table>';
 
       layer.bindPopup(isiPopup);
@@ -455,7 +492,7 @@ function terapkanFilter(zoomOtomatis) {
   document.getElementById('kpi-tebu').innerText = formatHa(luasTebuAktif);
   document.getElementById('kpi-bera').innerText = formatHa(totals[1]);
   document.getElementById('kpi-panen').innerText = formatHa(totals[4]);
-  document.getElementById('kpi-bongkar').innerText = jmlBongkarTinggi + ' petak';
+  document.getElementById('kpi-rawat').innerText = jmlPerluRawat + ' petak';
 
   renderLegenda(totals);
   renderRekapDanGrafik(totals);
@@ -542,7 +579,7 @@ function unduhRekapCSV() {
   var url = URL.createObjectURL(blob);
   var a = document.createElement('a');
   a.href = url;
-  a.download = 'Rekap_Tebu_' + selDesa + '.csv';
+  a.download = 'Rekap_Fase_Tebu_' + selDesa + '.csv';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -552,12 +589,12 @@ function unduhRekapCSV() {
 // Event Listener Filter & Tombol
 document.getElementById('filter-desa').addEventListener('change', function () { terapkanFilter(true); });
 document.getElementById('filter-fase').addEventListener('change', function () { terapkanFilter(false); });
-document.getElementById('filter-prio').addEventListener('change', function () { terapkanFilter(false); });
+document.getElementById('filter-kondisi').addEventListener('change', function () { terapkanFilter(false); });
 
 document.getElementById('btn-reset-filter').addEventListener('click', function () {
   document.getElementById('filter-desa').value = 'ALL';
   document.getElementById('filter-fase').value = 'ALL';
-  document.getElementById('filter-prio').value = 'ALL';
+  document.getElementById('filter-kondisi').value = 'ALL';
   terapkanFilter(true);
 });
 
