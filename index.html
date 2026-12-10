@@ -3,920 +3,403 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TEBUVISION Jatitujuh — Sistem Informasi Geospasial Perkebunan Tebu</title>
-
-  <!-- Leaflet & Chart.js -->
+  <title>TEBUVISION Jatitujuh — WebGIS Perkebunan Tebu</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-  <!-- Tipografi: Outfit (Heading), Space Grotesk (Angka/Badge), Inter (Teks) -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --cane-dark: #143622;      /* Hijau Daun Tebu Tua */
-      --cane-mid: #1f5133;       /* Hijau Perkebunan */
-      --cane-bright: #2e7d32;    /* Hijau Vegetatif */
-      --gold-amber: #eab308;     /* Kuning Keemasan (Fase Kemasakan/Nira) */
-      --gold-soft: #fef9c3;      /* Kuning Lembut */
-      --gold-dark: #a16207;      /* Cokelat Keemasan */
-      --cream-bg: #f7f9f5;       /* Latar Belakang Organik Terang */
-      --card-white: #ffffff;
-      --border-soft: #dce5d8;
-      --text-main: #16241b;
-      --text-muted: #526658;
-    }
+    :root { --dark:#143622; --mid:#1f5133; --green:#2e7d32; --gold:#eab308; --gdark:#a16207; --bg:#f7f9f5; --line:#dce5d8; --txt:#16241b; --sub:#526658; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--txt); font-family:'Inter',sans-serif; }
+    h1,h2,h3,h4,h5 { font-family:'Outfit',sans-serif; }
+    .num { font-family:'Space Grotesk',sans-serif; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: var(--cream-bg);
-      color: var(--text-main);
-      font-family: 'Inter', sans-serif;
-      overflow-x: hidden;
-    }
-    h1, h2, h3, h4 { font-family: 'Outfit', sans-serif; }
-    .num-font { font-family: 'Space Grotesk', sans-serif; }
+    header { position:sticky; top:0; z-index:2000; background:rgba(247,249,245,.95); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); padding:12px 5%; display:flex; justify-content:space-between; align-items:center; }
+    .brand { display:flex; align-items:center; gap:12px; cursor:pointer; }
+    .logo { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,var(--dark),var(--gold)); color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; }
+    .brand h1 { font-size:17px; color:var(--dark); }
+    .brand span { font-size:11px; font-weight:600; color:var(--gdark); display:block; }
+    .tabs { display:flex; gap:6px; background:#ebf0e8; padding:4px; border-radius:10px; }
+    .tab { border:none; background:none; padding:8px 15px; border-radius:8px; font-family:'Outfit',sans-serif; font-size:13px; font-weight:700; color:var(--sub); cursor:pointer; }
+    .tab.active { background:var(--dark); color:#fef08a; }
 
-    /* ===== NAVBAR ===== */
-    header.topbar {
-      position: sticky; top: 0; z-index: 2000;
-      background: rgba(247, 249, 245, 0.94);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-soft);
-      padding: 12px 5%;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .logo-wrap { display: flex; align-items: center; gap: 12px; cursor: pointer; }
-    .logo-badge {
-      width: 40px; height: 40px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--cane-dark), var(--gold-amber));
-      color: #fff; display: flex; align-items: center; justify-content: center;
-      font-size: 19px; box-shadow: 0 4px 10px rgba(20, 54, 34, 0.25);
-    }
-    .logo-title h1 { font-size: 17px; font-weight: 800; color: var(--cane-dark); letter-spacing: -0.3px; }
-    .logo-title span { font-size: 11px; font-weight: 600; color: var(--gold-dark); display: block; }
+    .view { display:none; } .view.active { display:block; }
+    .wrap { max-width:1200px; margin:32px auto; padding:0 5%; }
 
-    .nav-pills {
-      display: flex; gap: 6px; background: #ebf0e8; padding: 5px; border-radius: 12px;
-      border: 1px solid var(--border-soft);
-    }
-    .nav-pill {
-      border: none; background: transparent; padding: 8px 16px; border-radius: 9px;
-      font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600;
-      color: var(--text-muted); cursor: pointer; transition: all 0.2s;
-    }
-    .nav-pill:hover { color: var(--cane-dark); }
-    .nav-pill.active {
-      background: var(--cane-dark); color: #fef08a;
-      box-shadow: 0 2px 8px rgba(20, 54, 34, 0.2);
-    }
+    .hero { background:linear-gradient(125deg,#123320,#1d4d31 60%,#4d5d1a); border-radius:22px; padding:32px; color:#fff; display:grid; grid-template-columns:1fr 1.15fr; gap:32px; align-items:center; }
+    .map-box { background:#0d2416; border:1px solid rgba(254,240,138,.25); border-radius:16px; overflow:hidden; }
+    .map-bar { padding:9px 14px; font-size:11px; color:#fde047; background:rgba(0,0,0,.3); display:flex; justify-content:space-between; align-items:center; }
+    #minimap { height:310px; width:100%; }
+    .tag { display:inline-block; background:rgba(234,179,8,.2); border:1px solid rgba(234,179,8,.5); color:#fde047; padding:4px 10px; border-radius:6px; font-size:11px; font-weight:700; margin-bottom:12px; }
+    .hero h2 { font-size:32px; line-height:1.2; margin-bottom:10px; }
+    .hero h2 em { font-style:normal; color:#fde047; }
+    .hero p { font-size:13.5px; line-height:1.65; color:#e2e8f0; margin:10px 0 20px; }
+    .btns { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+    .btn-gold { background:var(--gold); color:var(--dark); border:none; padding:11px 20px; border-radius:10px; font-weight:700; font-size:13.5px; cursor:pointer; }
+    .btn-line { background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.3); padding:11px 18px; border-radius:10px; font-weight:600; font-size:13px; cursor:pointer; }
+    .specs { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding-top:14px; border-top:1px solid rgba(255,255,255,.15); font-size:12px; }
+    .specs span { display:block; font-size:10.5px; color:#a7f3d0; }
 
-    .page-section { display: none; }
-    .page-section.active { display: block; }
+    .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:28px 0; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:16px; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:16px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px; }
+    .kpi { border-top:4px solid var(--green); }
+    .kpi.g { border-top-color:var(--gold); }
+    .kpi .val { font-size:26px; font-weight:700; color:var(--dark); }
+    .kpi .lbl { font-size:13px; font-weight:700; margin:4px 0; }
+    .kpi p { font-size:12px; color:var(--sub); line-height:1.45; }
 
-    /* ===== HERO ASIMETRIS ===== */
-    .hero-wrapper {
-      max-width: 1240px; margin: 28px auto 0; padding: 0 5%;
-    }
-    .hero-box {
-      background: linear-gradient(125deg, #123320 0%, #1d4d31 58%, #4d5d1a 100%);
-      border-radius: 24px; padding: 36px; color: #fff;
-      display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 36px; align-items: center;
-      box-shadow: 0 20px 40px rgba(20, 54, 34, 0.18);
-      position: relative; overflow: hidden;
-    }
-    .hero-box::after {
-      content: ""; position: absolute; right: -80px; bottom: -80px;
-      width: 280px; height: 280px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(234, 179, 8, 0.22), transparent 70%);
-      pointer-events: none;
-    }
+    .kicker { font-size:11.5px; font-weight:700; color:var(--gdark); letter-spacing:1px; text-transform:uppercase; }
+    h3 { font-size:24px; color:var(--dark); margin-top:3px; }
+    .goal { display:flex; gap:10px; background:var(--bg); padding:10px 12px; border-radius:10px; margin-top:10px; font-size:13px; line-height:1.5; }
+    .goal b { background:var(--dark); color:#fde047; min-width:22px; height:22px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:11.5px; }
+    .role { padding:13px; border-radius:10px; border-left:4px solid var(--green); background:#f0fdf4; margin-top:10px; }
+    .role.y { border-left-color:var(--gold); background:#fefce8; }
+    .role h5 { font-size:13.5px; color:var(--dark); margin-bottom:3px; }
+    .role p { font-size:12.5px; color:var(--sub); line-height:1.5; }
 
-    /* Kartu Peta Pratinjau di Sebelah Kiri */
-    .map-frame {
-      background: #0d2416; border: 1px solid rgba(254, 240, 138, 0.25);
-      border-radius: 18px; overflow: hidden; box-shadow: 0 12px 28px rgba(0,0,0,0.3);
-    }
-    .map-frame-top {
-      padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
-      font-size: 11px; color: #fde047; background: rgba(0,0,0,0.25);
-      font-family: 'Space Grotesk', sans-serif;
-    }
-    #hero-minimap { height: 330px; width: 100%; }
-    .map-frame-bot {
-      padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
-      font-size: 11.5px; color: #d1fae5; background: rgba(0,0,0,0.35);
-    }
-    .btn-mini-open {
-      background: var(--gold-amber); color: #143622; border: none; padding: 6px 13px;
-      border-radius: 8px; font-weight: 700; font-size: 11.5px; cursor: pointer;
-    }
+    .bar-item { margin-top:14px; }
+    .bar-top { display:flex; justify-content:space-between; font-size:12.5px; font-weight:600; margin-bottom:5px; }
+    .bar-bg { height:9px; background:#e6ede2; border-radius:99px; overflow:hidden; }
+    .bar-fill { height:100%; border-radius:99px; }
 
-    /* Narasi Utama di Sebelah Kanan */
-    .hero-tag {
-      display: inline-block; background: rgba(234, 179, 8, 0.2); border: 1px solid rgba(234, 179, 8, 0.5);
-      color: #fde047; padding: 5px 12px; border-radius: 8px; font-size: 11px;
-      font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.6px; margin-bottom: 14px;
-    }
-    .hero-content h2 { font-size: 34px; font-weight: 800; line-height: 1.18; margin-bottom: 12px; }
-    .hero-content h2 em { font-style: normal; color: #fde047; }
-    .hero-meta { font-size: 13px; color: #bbf7d0; margin-bottom: 14px; font-weight: 500; }
-    .hero-lead { font-size: 14px; line-height: 1.7; color: #e2e8f0; margin-bottom: 22px; }
+    /* PETA PENUH */
+    .map-wrap { display:flex; height:calc(100vh - 64px); }
+    .side { width:350px; background:#fff; border-right:1px solid var(--line); padding:14px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; }
+    .box { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:13px; }
+    .box label { display:block; font-size:12px; font-weight:600; margin:8px 0 4px; }
+    .box select { width:100%; padding:8px; border:1px solid #cbd5c0; border-radius:8px; font-size:12.5px; background:#fff; }
+    .mini-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+    .mstat { background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px; text-align:center; }
+    .mstat strong { font-size:14px; color:var(--green); display:block; }
+    .mstat span { font-size:10.5px; color:var(--sub); }
+    .btn-dark { width:100%; padding:9px; border:none; border-radius:8px; background:var(--dark); color:#fde047; font-weight:700; font-size:12.5px; cursor:pointer; margin-top:10px; }
+    .btn-out { width:100%; padding:8px; border:1px solid #cbd5c0; border-radius:8px; background:#fff; color:var(--dark); font-weight:600; font-size:12px; cursor:pointer; margin-top:6px; }
+    #fullmap { flex:1; height:100%; }
 
-    .hero-cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
-    .btn-gold {
-      background: var(--gold-amber); color: #143622; border: none; padding: 12px 22px;
-      border-radius: 12px; font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 700;
-      cursor: pointer; transition: 0.2s; box-shadow: 0 6px 16px rgba(234, 179, 8, 0.3);
-    }
-    .btn-gold:hover { background: #facc15; transform: translateY(-2px); }
-    .btn-ghost {
-      background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.28);
-      padding: 12px 20px; border-radius: 12px; font-family: 'Outfit', sans-serif; font-size: 13.5px;
-      font-weight: 600; cursor: pointer; transition: 0.2s;
-    }
-    .btn-ghost:hover { background: rgba(255,255,255,0.18); }
+    .leaflet-popup-content-wrapper { background:#102418; color:#fff; border-radius:10px; border:1px solid var(--gold); }
+    .leaflet-popup-tip { background:#102418; }
+    .ptbl { width:265px; font-size:12px; border-collapse:collapse; }
+    .ptbl th { text-align:left; padding:6px; border-bottom:1px solid #2d4f3a; color:#fde047; }
+    .ptbl td { padding:5px 6px; border-bottom:1px solid #1d3b29; }
+    .ptbl td:last-child { font-weight:600; text-align:right; }
+    .leg { background:rgba(255,255,255,.95); padding:10px 12px; border-radius:10px; border:1px solid var(--line); font-size:11.5px; line-height:1.7; }
+    .dot { display:inline-block; width:12px; height:12px; margin-right:5px; vertical-align:middle; border-radius:3px; }
 
-    .spec-strip {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-      padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.14);
-    }
-    .spec-item span { display: block; font-size: 10.5px; color: #a7f3d0; }
-    .spec-item strong { font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #fff; }
+    .attr { background:var(--bg); border:1px solid var(--line); border-left:4px solid var(--green); border-radius:10px; padding:14px; }
+    .attr.y { border-left-color:var(--gold); }
+    .attr h5 { font-size:13.5px; color:var(--dark); margin-bottom:4px; }
+    .attr p { font-size:12.5px; color:var(--sub); line-height:1.5; }
 
-    /* ===== BENTO GRID STATISTIK & TUJUAN ===== */
-    .section-wrap { max-width: 1240px; margin: 44px auto; padding: 0 5%; }
-    .section-head { margin-bottom: 24px; }
-    .section-head .kicker {
-      font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700;
-      color: var(--gold-dark); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 4px;
-    }
-    .section-head h3 { font-size: 26px; font-weight: 800; color: var(--cane-dark); }
-
-    /* 4 Kartu KPI */
-    .kpi-bento { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 28px; }
-    .kpi-box {
-      background: var(--card-white); border: 1px solid var(--border-soft); border-radius: 16px;
-      padding: 20px; border-top: 4px solid var(--cane-bright);
-      box-shadow: 0 4px 14px rgba(20, 54, 34, 0.04);
-    }
-    .kpi-box.gold-top { border-top-color: var(--gold-amber); }
-    .kpi-box .val { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: var(--cane-dark); }
-    .kpi-box .lbl { font-size: 13px; font-weight: 700; color: var(--text-main); margin: 4px 0; }
-    .kpi-box .desc { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
-
-    /* Grid 2 Kolom: Tujuan WebGIS & Manfaat ke User */
-    .purpose-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; }
-    .info-card {
-      background: var(--card-white); border: 1px solid var(--border-soft);
-      border-radius: 18px; padding: 26px; box-shadow: 0 4px 16px rgba(20, 54, 34, 0.04);
-    }
-    .info-card h4 {
-      font-size: 18px; font-weight: 700; color: var(--cane-dark);
-      margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
-    }
-    .goal-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
-    .goal-list li {
-      display: flex; gap: 12px; align-items: flex-start; font-size: 13.5px;
-      line-height: 1.55; color: var(--text-main);
-      background: var(--cream-bg); padding: 10px 14px; border-radius: 10px; border: 1px solid #e5ece1;
-    }
-    .goal-num {
-      background: var(--cane-dark); color: #fde047; font-family: 'Space Grotesk', sans-serif;
-      font-weight: 700; font-size: 12px; min-width: 24px; height: 24px; border-radius: 6px;
-      display: flex; align-items: center; justify-content: center; margin-top: 2px;
-    }
-
-    .user-role-item {
-      padding: 14px; border-radius: 12px; border-left: 4px solid var(--gold-amber);
-      background: #fefce8; margin-bottom: 12px;
-    }
-    .user-role-item.green-accent { border-left-color: var(--cane-bright); background: #f0fdf4; }
-    .user-role-item h5 { font-size: 14px; font-weight: 700; color: var(--cane-dark); margin-bottom: 4px; }
-    .user-role-item p { font-size: 12.5px; color: var(--text-muted); line-height: 1.55; }
-
-    /* Komposisi Kelas Dataset Asli */
-    .comp-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-    .prog-row { margin-bottom: 14px; }
-    .prog-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
-    .prog-bg { height: 10px; background: #e6ede2; border-radius: 99px; overflow: hidden; }
-    .prog-bar { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
-
-    /* ===== HALAMAN 2: PETA INTERAKTIF ===== */
-    .map-layout { display: flex; height: calc(100vh - 67px); }
-    .filter-panel {
-      width: 365px; background: var(--card-white); border-right: 1px solid var(--border-soft);
-      padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; z-index: 1000;
-    }
-    .panel-box {
-      background: var(--cream-bg); border: 1px solid var(--border-soft); border-radius: 14px; padding: 14px;
-    }
-    .panel-box h4 { font-size: 13.5px; font-weight: 700; color: var(--cane-dark); margin-bottom: 8px; }
-    .panel-box label { display: block; font-size: 12px; font-weight: 600; color: var(--text-main); margin: 8px 0 4px; }
-    .panel-box select {
-      width: 100%; padding: 8px 10px; border: 1px solid #cbd5c0; border-radius: 8px;
-      font-size: 12.5px; background: #fff; color: var(--text-main);
-    }
-    .stat-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .stat-mini { background: #fff; border: 1px solid var(--border-soft); border-radius: 10px; padding: 8px; text-align: center; }
-    .stat-mini strong { font-family: 'Space Grotesk', sans-serif; font-size: 14.5px; color: var(--cane-bright); display: block; }
-    .stat-mini span { font-size: 10.5px; color: var(--text-muted); }
-
-    .btn-action {
-      width: 100%; padding: 9px; border-radius: 9px; border: none; background: var(--cane-dark);
-      color: #fde047; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 12.5px;
-      cursor: pointer; margin-top: 10px;
-    }
-    .btn-action:hover { background: var(--cane-mid); }
-    .btn-csv {
-      width: 100%; padding: 8px; border-radius: 9px; border: 1px solid #cbd5c0; background: #fff;
-      color: var(--cane-dark); font-weight: 600; font-size: 12px; cursor: pointer; margin-top: 6px;
-    }
-
-    #main-map { flex: 1; height: 100%; }
-
-    /* Popup Tabel 9 Indikator */
-    .leaflet-popup-content-wrapper { background: #102418; color: #fff; border-radius: 12px; border: 1px solid #eab308; }
-    .leaflet-popup-tip { background: #102418; }
-    .leaflet-popup-close-button { color: #fde047 !important; }
-    .popup-table { width: 275px; font-size: 12px; border-collapse: collapse; }
-    .popup-table th { text-align: left; padding: 7px 6px; border-bottom: 1px solid #2d4f3a; color: #fde047; }
-    .popup-table td { padding: 6px 6px; border-bottom: 1px solid #1d3b29; }
-    .popup-table td:first-child { color: #bbf7d0; }
-    .popup-table td:last-child { font-weight: 600; text-align: right; color: #fff; }
-
-    .legend-card {
-      background: rgba(255, 255, 255, 0.96); padding: 10px 14px; border-radius: 12px;
-      border: 1px solid var(--border-soft); box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-      font-size: 12px; line-height: 1.75;
-    }
-    .swatch { display: inline-block; width: 13px; height: 13px; margin-right: 6px; vertical-align: middle; border-radius: 3px; }
-
-    /* ===== HALAMAN 3: PANDUAN & INDIKATOR SPASIAL ===== */
-    .guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 32px; }
-    .guide-card {
-      background: #fff; border: 1px solid var(--border-soft); border-radius: 16px; padding: 22px;
-      box-shadow: 0 4px 12px rgba(20, 54, 34, 0.03);
-    }
-    .step-badge {
-      display: inline-block; background: var(--gold-soft); color: var(--gold-dark);
-      font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 11.5px;
-      padding: 4px 10px; border-radius: 6px; margin-bottom: 10px;
-    }
-    .guide-card h4 { font-size: 16px; color: var(--cane-dark); margin-bottom: 8px; }
-    .guide-card p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
-
-    .attr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .attr-item {
-      background: var(--cream-bg); border: 1px solid var(--border-soft); border-radius: 12px;
-      padding: 16px; border-left: 4px solid var(--cane-bright);
-    }
-    .attr-item.gold-left { border-left-color: var(--gold-amber); }
-    .attr-item h5 { font-size: 14px; font-weight: 700; color: var(--cane-dark); margin-bottom: 4px; }
-    .attr-item p { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
-
-    footer {
-      background: var(--cane-dark); color: #bbf7d0; padding: 36px 5%; margin-top: 56px;
-      display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 28px; font-size: 13px;
-    }
-    footer h5 { color: #fde047; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
-    footer a { color: #d1fae5; text-decoration: none; display: block; margin-bottom: 6px; cursor: pointer; }
-
-    @media (max-width: 920px) {
-      .hero-box, .purpose-grid, .comp-wrapper, .guide-grid, .attr-grid, footer { grid-template-columns: 1fr; }
-      .kpi-bento { grid-template-columns: 1fr 1fr; }
-      .map-layout { flex-direction: column; height: auto; }
-      .filter-panel { width: 100%; }
-      #main-map { height: 65vh; }
-    }
+    footer { background:var(--dark); color:#bbf7d0; padding:30px 5%; margin-top:48px; display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:24px; font-size:12.5px; }
+    footer h5 { color:#fde047; margin-bottom:8px; text-transform:uppercase; }
+    footer a { color:#d1fae5; display:block; margin-bottom:5px; cursor:pointer; }
+    @media(max-width:900px){ .hero,.grid2,.grid3,footer{grid-template-columns:1fr;} .grid4{grid-template-columns:1fr 1fr;} .map-wrap{flex-direction:column;height:auto;} .side{width:100%;} #fullmap{height:65vh;} }
   </style>
 </head>
 <body>
 
-  <!-- TOPBAR -->
-  <header class="topbar">
-    <div class="logo-wrap" onclick="bukaHalaman('beranda')">
-      <div class="logo-badge">🌿</div>
-      <div class="logo-title">
-        <h1>TEBUVISION</h1>
-        <span>KEC. JATITUJUH • GEODESI ITENAS</span>
+<header>
+  <div class="brand" onclick="go('beranda')">
+    <div class="logo">🌿</div>
+    <div><h1>TEBUVISION</h1><span>KEC. JATITUJUH • GEODESI ITENAS</span></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="t-beranda" onclick="go('beranda')">Beranda &amp; Tujuan</button>
+    <button class="tab" id="t-peta" onclick="go('peta')">Peta Interaktif</button>
+    <button class="tab" id="t-panduan" onclick="go('panduan')">Panduan &amp; Indikator</button>
+  </div>
+</header>
+
+<!-- VIEW 1: BERANDA -->
+<section id="v-beranda" class="view active">
+  <div class="wrap">
+    <div class="hero">
+      <div class="map-box">
+        <div class="map-bar"><span>🛰️ PRATINJAU SPASIAL SENTINEL-2</span><span>6°40'LS 108°17'BT</span></div>
+        <div id="minimap"></div>
+        <div class="map-bar"><span>Sebaran petak tebu &amp; 15 batas desa</span><button class="btn-gold" style="padding:5px 11px;font-size:11px;" onclick="go('peta')">Layar Penuh →</button></div>
       </div>
-    </div>
-    <nav class="nav-pills">
-      <button class="nav-pill active" id="btn-beranda" onclick="bukaHalaman('beranda')">Beranda &amp; Tujuan</button>
-      <button class="nav-pill" id="btn-peta" onclick="bukaHalaman('peta')">Peta Interaktif</button>
-      <button class="nav-pill" id="btn-panduan" onclick="bukaHalaman('panduan')">Panduan &amp; Indikator</button>
-    </nav>
-  </header>
-
-  <!-- ==================== VIEW 1: BERANDA & TUJUAN ==================== -->
-  <section id="view-beranda" class="page-section active">
-    <div class="hero-wrapper">
-      <div class="hero-box">
-        <!-- Kiri: Pratinjau Peta Langsung -->
-        <div class="map-frame">
-          <div class="map-frame-top">
-            <span>🛰️ PRATINJAU SPASIAL SENTINEL-2</span>
-            <span>6°40'LS 108°17'BT • WGS 84</span>
-          </div>
-          <div id="hero-minimap"></div>
-          <div class="map-frame-bot">
-            <span>Sebaran petak fase tebu &amp; 15 batas desa</span>
-            <button class="btn-mini-open" onclick="bukaHalaman('peta')">Buka Layar Penuh →</button>
-          </div>
+      <div>
+        <div class="tag">SISTEM INFORMASI GEOSPASIAL PERKEBUNAN TEBU</div>
+        <h2>Dashboard WebGIS <em>Lahan Tebu &amp; Fase Pertumbuhannya</em></h2>
+        <div style="font-size:13px;color:#bbf7d0;">📍 Kecamatan Jatitujuh, Kabupaten Majalengka • Wilayah Kerja PT PG Rajawali II</div>
+        <p>Platform pemantauan spasial interaktif untuk memetakan sebaran lahan tebu dan memantau dinamika pertumbuhan tanaman sepanjang siklus tanam (11–14 bulan) menggunakan citra multispektral <b>Sentinel-2</b> dan batas petak kebun terpadu.</p>
+        <div class="btns">
+          <button class="btn-gold" onclick="go('peta')">Eksplorasi Peta Interaktif →</button>
+          <button class="btn-line" onclick="document.getElementById('tujuan').scrollIntoView({behavior:'smooth'})">Tujuan &amp; Manfaat</button>
         </div>
-
-        <!-- Kanan: Judul, Latar Belakang & Spesifikasi -->
-        <div class="hero-content">
-          <div class="hero-tag">SISTEM INFORMASI GEOSPASIAL PERKEBUNAN TEBU</div>
-          <h2>Dashboard WebGIS <em>Lahan Tebu &amp; Fase Pertumbuhannya</em></h2>
-          <div class="hero-meta">📍 Kecamatan Jatitujuh, Kabupaten Majalengka • Wilayah Kerja PT PG Rajawali II</div>
-          <p class="hero-lead">
-            Platform pemantauan spasial interaktif untuk memetakan sebaran lahan tebu dan memantau dinamika pertumbuhan tanaman sepanjang siklus tanam (11–14 bulan). Mengintegrasikan citra multispektral <b>Sentinel-2</b>, pemodelan indeks vegetasi, dan batas administrasi petak kebun secara terpadu.
-          </p>
-          <div class="hero-cta-row">
-            <button class="btn-gold" onclick="bukaHalaman('peta')">Eksplorasi Peta Interaktif →</button>
-            <button class="btn-ghost" onclick="document.getElementById('sec-tujuan').scrollIntoView({behavior:'smooth'})">Tujuan &amp; Manfaat Sistem</button>
-          </div>
-          <div class="spec-strip">
-            <div class="spec-item">
-              <span>Cakupan Wilayah</span>
-              <strong>74,34 km² (15 Desa)</strong>
-            </div>
-            <div class="spec-item">
-              <span>Sumber Citra</span>
-              <strong>Sentinel-2 Multispektral</strong>
-            </div>
-            <div class="spec-item">
-              <span>Unit Poligon Petak</span>
-              <strong id="hero-count">Memuat data...</strong>
-            </div>
-          </div>
+        <div class="specs">
+          <div><span>Wilayah Studi</span><strong>74,34 km² (15 Desa)</strong></div>
+          <div><span>Sumber Citra</span><strong>Sentinel-2 Multispektral</strong></div>
+          <div><span>Unit Analisis</span><strong id="h-cnt">Memuat...</strong></div>
         </div>
       </div>
     </div>
 
-    <!-- 4 Kartu Ringkasan Data -->
-    <div class="section-wrap">
-      <div class="kpi-bento">
-        <div class="kpi-box">
-          <div class="val" id="kpi-poly">-</div>
-          <div class="lbl">Total Poligon Petak</div>
-          <div class="desc" id="kpi-poly-sub">Hasil segmentasi petak tebu &amp; lahan bera tervalidasi</div>
-        </div>
-        <div class="kpi-box gold-top">
-          <div class="val" id="kpi-tebu-total">-</div>
-          <div class="lbl">Luas Lahan Tebu Aktif</div>
-          <div class="desc">Akumulasi fase pertunasan, pemanjangan, dan kemasakan</div>
-        </div>
-        <div class="kpi-box">
-          <div class="val" id="kpi-bera-total">-</div>
-          <div class="lbl">Lahan Bera (Non-Tebu)</div>
-          <div class="desc">Lahan kosong / tahap perkecambahan awal siap olah tanam</div>
-        </div>
-        <div class="kpi-box gold-top">
-          <div class="val">15 Desa</div>
-          <div class="lbl">Blok Administrasi</div>
-          <div class="desc">Terintegrasi dengan batas desa Kecamatan Jatitujuh</div>
-        </div>
-      </div>
+    <div class="grid4">
+      <div class="card kpi"><div class="val num" id="k-poly">-</div><div class="lbl">Total Poligon Petak</div><p id="k-sub">Petak tebu aktif &amp; lahan bera terklasifikasi</p></div>
+      <div class="card kpi g"><div class="val num" id="k-tebu">-</div><div class="lbl">Luas Lahan Tebu Aktif</div><p>Akumulasi fase pertunasan, pemanjangan, &amp; kemasakan</p></div>
+      <div class="card kpi"><div class="val num" id="k-bera">-</div><div class="lbl">Lahan Bera (Non-Tebu)</div><p>Lahan kosong / tahap perkecambahan awal siap olah</p></div>
+      <div class="card kpi g"><div class="val num">15 Desa</div><div class="lbl">Blok Administrasi</div><p>Terintegrasi dengan batas desa Kecamatan Jatitujuh</p></div>
+    </div>
 
-      <!-- Tujuan WebGIS & Manfaat bagi Pengguna -->
-      <div class="section-head" id="sec-tujuan" style="margin-top: 40px;">
-        <div class="kicker">FUNGSI &amp; KEGUNAAN SISTEM</div>
-        <h3>Tujuan Pengembangan &amp; Manfaat bagi Pengguna</h3>
-      </div>
-
-      <div class="purpose-grid">
-        <!-- Kolom Kiri: 5 Tujuan Sistem -->
-        <div class="info-card">
+    <div id="tujuan" style="margin-top:36px;">
+      <div class="kicker">FUNGSI &amp; KEGUNAAN SISTEM</div>
+      <h3>Tujuan Pengembangan &amp; Manfaat bagi Pengguna</h3>
+      <div class="grid2">
+        <div class="card">
           <h4>🎯 Tujuan Sistem Pemantauan</h4>
-          <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px; line-height:1.6;">
-            Platform WebGIS ini dirancang untuk menjawab lima kebutuhan utama pengelolaan informasi spasial perkebunan tebu di wilayah Kecamatan Jatitujuh:
-          </p>
-          <ul class="goal-list">
-            <li>
-              <span class="goal-num">1</span>
-              <span><b>Pemetaan Sebaran Lahan:</b> Menyajikan informasi spasial persebaran lahan tebu aktif dan lahan non-tebu (bera) di Kecamatan Jatitujuh secara akurat.</span>
-            </li>
-            <li>
-              <span class="goal-num">2</span>
-              <span><b>Identifikasi Fase Pertumbuhan:</b> Mengklasifikasikan empat fase utama pertumbuhan tanaman tebu berdasarkan kondisi kerapatan vegetasi citra satelit.</span>
-            </li>
-            <li>
-              <span class="goal-num">3</span>
-              <span><b>Visualisasi Peta Digital Interaktif:</b> Menampilkan batas setiap petak kebun lengkap dengan informasi umur tanam, keprasan, estimasi produktivitas, dan indeks NDVI.</span>
-            </li>
-            <li>
-              <span class="goal-num">4</span>
-              <span><b>Kemudahan Akses Informasi:</b> Menyediakan antarmuka berbasis web yang intuitif sehingga data spasial mudah diakses oleh mitra lapangan tanpa perangkat lunak GIS khusus.</span>
-            </li>
-            <li>
-              <span class="goal-num">5</span>
-              <span><b>Dukungan Perencanaan &amp; Evaluasi:</b> Membantu penjadwalan tebang-angkut pada petak siap panen (fase kemasakan) serta pemantauan dini kesehatan tanaman.</span>
-            </li>
-          </ul>
+          <div class="goal"><b class="num">1</b><span><b>Pemetaan Sebaran Lahan:</b> Menyajikan sebaran spasial lahan tebu aktif dan lahan bera di Kecamatan Jatitujuh secara akurat.</span></div>
+          <div class="goal"><b class="num">2</b><span><b>Identifikasi Fase Pertumbuhan:</b> Mengklasifikasikan 4 fase utama tanaman tebu berdasarkan kondisi vegetasi citra satelit.</span></div>
+          <div class="goal"><b class="num">3</b><span><b>Visualisasi Peta Interaktif:</b> Menampilkan batas setiap petak kebun lengkap dengan umur tanam, keprasan, produktivitas, dan NDVI.</span></div>
+          <div class="goal"><b class="num">4</b><span><b>Kemudahan Akses Informasi:</b> Menyediakan antarmuka web yang mudah diakses mitra lapangan tanpa perangkat lunak GIS khusus.</span></div>
+          <div class="goal"><b class="num">5</b><span><b>Dukungan Perencanaan Panen:</b> Membantu penjadwalan tebang-angkut pada fase kemasakan serta deteksi dini penurunan kondisi tanaman.</span></div>
         </div>
-
-        <!-- Kolom Kanan: Manfaat untuk User & Stakeholder -->
-        <div class="info-card">
+        <div class="card">
           <h4>👥 Manfaat bagi Pengguna &amp; Stakeholder</h4>
-          <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px; line-height:1.6;">
-            Integrasi data penginderaan jauh dan batas petak memberikan nilai guna langsung bagi berbagai pemangku kepentingan terkait:
-          </p>
-
-          <div class="user-role-item green-accent">
+          <div class="role">
             <h5>1. Pengelola Perkebunan (PT PG Rajawali II Unit Jatitujuh)</h5>
-            <p>Memantau kondisi pertumbuhan tanaman pada area perkebunan yang luas secara efisien tanpa terkendala survei lapangan manual, membantu menyusun jadwal panen pada petak Fase 4 (Kemasakan), serta mendeteksi dini petak dengan kerapatan vegetasi rendah.</p>
+            <p>Memantau kondisi pertumbuhan tanaman pada area perkebunan luas secara efisien tanpa terkendala survei manual, menyusun jadwal panen pada Fase 4 (Kemasakan), serta mendeteksi dini petak berkerapatan rendah.</p>
           </div>
-
-          <div class="user-role-item">
+          <div class="role y">
             <h5>2. Penyuluh Pertanian (PPL) &amp; Petani Mitra</h5>
-            <p>Memudahkan identifikasi blok petak berdasarkan kelurahan/desa untuk memantau pertumbuhan tanaman muda (Fase 2–3), mengevaluasi kebutuhan pemeliharaan irigasi/pemupukan, serta memetakan lahan bera yang siap diolah.</p>
+            <p>Memudahkan identifikasi blok petak per kelurahan/desa untuk memantau pertumbuhan tanaman muda (Fase 2–3), mengevaluasi kebutuhan pemupukan/irigasi, serta memetakan lahan bera siap olah.</p>
           </div>
-
-          <div class="user-role-item green-accent">
+          <div class="role">
             <h5>3. Pemerintah Kecamatan &amp; Kalangan Akademisi</h5>
-            <p>Menyediakan rekapitulasi spasial luas tanam tebu versus non-tebu per desa (lengkap dengan fitur unduh laporan CSV) sebagai dasar pendataan potensi produksi gula daerah dan kajian geospasial pertanian.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Komposisi Luas Dataset Asli -->
-      <div class="section-head" style="margin-top: 44px;">
-        <div class="kicker">RINGKASAN DATA SPASIAL</div>
-        <h3>Distribusi Luas Lahan Tebu vs Non-Tebu</h3>
-      </div>
-
-      <div class="comp-wrapper">
-        <div class="info-card">
-          <h4>🌱 Proporsi Fase Pertumbuhan Tebu Aktif</h4>
-          <div id="comp-tebu-bars" style="margin-top:16px;">Memuat data...</div>
-        </div>
-        <div class="info-card">
-          <h4>📊 Perbandingan Total Tebu vs Lahan Bera</h4>
-          <div id="comp-all-bars" style="margin-top:16px;">Memuat data...</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== VIEW 2: PETA INTERAKTIF LENGKAP ==================== -->
-  <section id="view-peta" class="page-section">
-    <div class="map-layout">
-      <aside class="filter-panel">
-        <div class="panel-box">
-          <h4>🔍 Filter &amp; Query Petak Kebun</h4>
-
-          <label for="sel-desa">1. Blok Kelurahan / Desa</label>
-          <select id="sel-desa">
-            <option value="ALL">-- Semua Desa (15 Desa) --</option>
-          </select>
-
-          <label for="sel-fase">2. Status Lahan &amp; Fase Pertumbuhan</label>
-          <select id="sel-fase">
-            <option value="ALL">-- Semua (Tebu &amp; Non-Tebu/Bera) --</option>
-            <option value="TEBU">Hanya Lahan Tebu Aktif (Fase 2, 3, 4)</option>
-            <option value="1">Fase 1: Bera / Perkecambahan (Non-Tebu)</option>
-            <option value="2">Fase 2: Pertunasan (Tanaman Baru)</option>
-            <option value="3">Fase 3: Pemanjangan Batang</option>
-            <option value="4">Fase 4: Kemasakan (Siap Panen)</option>
-          </select>
-
-          <label for="sel-ndvi">3. Kondisi Vegetasi (NDVI) &amp; Kesiapan</label>
-          <select id="sel-ndvi">
-            <option value="ALL">-- Semua Kondisi Vegetasi --</option>
-            <option value="PANEN_OPTIMAL">Siap Panen Optimal (Fase 4, NDVI ≥ 0,60)</option>
-            <option value="SEHAT">Pertumbuhan Sehat (NDVI ≥ 0,45)</option>
-            <option value="PERLU_RAWAT">Perlu Pemeliharaan (NDVI &lt; 0,45)</option>
-          </select>
-
-          <div class="stat-mini-grid">
-            <div class="stat-mini">
-              <strong id="m-tebu">0 ha</strong>
-              <span>Lahan Tebu Aktif</span>
-            </div>
-            <div class="stat-mini">
-              <strong id="m-bera" style="color:#a16207;">0 ha</strong>
-              <span>Lahan Bera</span>
-            </div>
-            <div class="stat-mini">
-              <strong id="m-panen" style="color:#15803d;">0 ha</strong>
-              <span>Siap Panen (F4)</span>
-            </div>
-            <div class="stat-mini">
-              <strong id="m-rawat" style="color:#d97706;">0 petak</strong>
-              <span>NDVI Rendah</span>
-            </div>
-          </div>
-
-          <button class="btn-action" onclick="resetFilter()">Reset Filter &amp; Zoom Semua</button>
-          <button class="btn-csv" onclick="downloadCSV()">📥 Unduh Rekap Hasil Query (CSV)</button>
-        </div>
-
-        <div class="panel-box">
-          <h4>📈 Grafik Luas per Fase (Ha)</h4>
-          <div style="height: 165px;">
-            <canvas id="chartSidebar"></canvas>
-          </div>
-        </div>
-      </aside>
-
-      <div id="main-map"></div>
-    </div>
-  </section>
-
-  <!-- ==================== VIEW 3: PANDUAN PENGGUNAAN & 9 INDIKATOR ==================== -->
-  <section id="view-panduan" class="page-section">
-    <div class="section-wrap">
-      <div class="section-head">
-        <div class="kicker">CARA PENGGUNAAN &amp; FITUR DATA</div>
-        <h3>Panduan Eksplorasi Dashboard WebGIS</h3>
-      </div>
-
-      <div class="guide-grid">
-        <div class="guide-card">
-          <span class="step-badge">LANGKAH 1 • FILTER WILAYAH</span>
-          <h4>Pilih Blok Desa &amp; Fase Tanam</h4>
-          <p>Buka menu <b>Peta Interaktif</b>, lalu gunakan panel kiri untuk menyaring petak berdasarkan 15 desa di Kecamatan Jatitujuh, status lahan tebu vs bera, maupun tingkat kehijauan tajuk (NDVI). Peta akan otomatis memperbesar area terpilih.</p>
-        </div>
-        <div class="guide-card">
-          <span class="step-badge">LANGKAH 2 • INSPEKSI PETAK</span>
-          <h4>Klik Poligon untuk Detail Kebun</h4>
-          <p>Arahkan kursor dan klik langsung pada salah satu poligon petak berwarna di peta untuk memunculkan jendela informasi yang berisi 9 indikator agronomi, estimasi produktivitas, dan rekomendasi pengelolaan petak tersebut.</p>
-        </div>
-        <div class="guide-card">
-          <span class="step-badge">LANGKAH 3 • EKSPOR DATA</span>
-          <h4>Ganti Basemap &amp; Unduh Rekap CSV</h4>
-          <p>Gunakan tombol kontrol layer di pojok kanan atas peta untuk beralih antara tampilan <b>Citra Satelit</b> resolusi tinggi dan <b>Peta Jalan</b>, serta gunakan tombol <b>Unduh Rekap Hasil Query (CSV)</b> untuk menyimpan tabel luas ke Excel.</p>
-        </div>
-      </div>
-
-      <div class="info-card">
-        <h4>📋 Keterangan 9 Indikator Spasial Petak</h4>
-        <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px; line-height:1.6;">
-          Setiap poligon petak di dalam peta menyimpan sembilan informasi terpadu yang menggabungkan hasil analisis penginderaan jauh (indeks vegetasi NDVI, NDRE, dan CIRE) dengan data administrasi kebun:
-        </p>
-
-        <div class="attr-grid">
-          <div class="attr-item">
-            <h5>1. ID Petak</h5>
-            <p>Kode identifikasi unik (contoh: <code>P-0001</code>) untuk memudahkan pelacakan dan pencatatan setiap unit poligon kebun di lapangan.</p>
-          </div>
-          <div class="attr-item gold-left">
-            <h5>2. Nama / Blok Petak</h5>
-            <p>Menunjukkan lokasi administratif kelurahan atau desa tempat petak berada di wilayah Kecamatan Jatitujuh (total 15 desa).</p>
-          </div>
-          <div class="attr-item">
-            <h5>3. Luas Petak (Hektare)</h5>
-            <p>Luas bersih masing-masing poligon petak yang dihitung secara presisi dari geometri spasial dalam satuan hektare (ha).</p>
-          </div>
-          <div class="attr-item gold-left">
-            <h5>4. Fase Pertumbuhan Tanam</h5>
-            <p>Klasifikasi 4 tahap pertumbuhan: <b>Bera (Non-Tebu)</b>, <b>Pertunasan</b>, <b>Pemanjangan Batang</b>, dan <b>Kemasakan (Siap Panen)</b>.</p>
-          </div>
-          <div class="attr-item">
-            <h5>5. Estimasi Umur Tanaman</h5>
-            <p>Perkiraan umur tanaman tebu dalam satuan bulan berdasarkan data Masa Tanam (MT) kebun dan karakteristik fase pertumbuhannya.</p>
-          </div>
-          <div class="attr-item gold-left">
-            <h5>6. Status Keprasan (PC / RC)</h5>
-            <p>Informasi siklus tanaman apakah merupakan tanaman baru (<i>Plant Cane</i> / PC) atau tanaman keprasan (<i>Ratoon Cane</i> / RC-1, RC-2, RC-3+).</p>
-          </div>
-          <div class="attr-item">
-            <h5>7. Estimasi Produktivitas (Ton/ha)</h5>
-            <p>Perkiraan potensi hasil panen tebu per hektare yang diintegrasikan dari data taksasi kebun dan kondisi pertumbuhan tanaman.</p>
-          </div>
-          <div class="attr-item gold-left">
-            <h5>8. Nilai Indeks NDVI</h5>
-            <p>Skor tingkat kehijauan dan kerapatan kanopi vegetasi hasil ekstraksi citra Sentinel-2 (rentang 0,00–1,00; semakin tinggi berarti kanopi semakin rimbun dan sehat).</p>
-          </div>
-          <div class="attr-item">
-            <h5>9. Status &amp; Rekomendasi Tata Kelola</h5>
-            <p>Kesimpulan kondisi petak secara otomatis, seperti <i>Siap Panen Optimal</i>, <i>Pertumbuhan Vegetatif Sehat</i>, <i>Perlu Pemeliharaan</i>, atau <i>Lahan Bera Siap Olah</i>.</p>
+            <p>Menyediakan rekapitulasi spasial luas tanam tebu vs non-tebu per desa (lengkap dengan unduhan CSV) sebagai dasar pendataan potensi produksi gula daerah dan kajian geospasial pertanian.</p>
           </div>
         </div>
       </div>
     </div>
-  </section>
 
-  <!-- FOOTER -->
-  <footer>
-    <div>
-      <h5>🌿 TEBUVISION JATITUJUH</h5>
-      <p style="line-height:1.6; margin-top:6px;">
-        Sistem Informasi Geospasial Pemantauan Lahan Tebu dan Fase Pertumbuhan di Kecamatan Jatitujuh, Kabupaten Majalengka.
-      </p>
-      <p style="margin-top:10px; font-size:12px; color:#fde047;">Program Studi Teknik Geodesi — Institut Teknologi Nasional Bandung</p>
+    <div style="margin-top:36px;">
+      <div class="kicker">RINGKASAN DATA SPASIAL</div>
+      <h3>Distribusi Luas Lahan Tebu vs Non-Tebu</h3>
+      <div class="grid2">
+        <div class="card"><h4>🌱 Proporsi Fase Pertumbuhan Tebu Aktif</h4><div id="bars-tebu"></div></div>
+        <div class="card"><h4>📊 Perbandingan Total Tebu vs Lahan Bera</h4><div id="bars-all"></div></div>
+      </div>
     </div>
-    <div>
-      <h5>Menu Navigasi</h5>
-      <a onclick="bukaHalaman('beranda')">Beranda &amp; Tujuan</a>
-      <a onclick="bukaHalaman('peta')">Peta Interaktif</a>
-      <a onclick="bukaHalaman('panduan')">Panduan &amp; Indikator</a>
+  </div>
+</section>
+
+<!-- VIEW 2: PETA INTERAKTIF -->
+<section id="v-peta" class="view">
+  <div class="map-wrap">
+    <aside class="side">
+      <div class="box">
+        <h4>🔍 Filter &amp; Query Petak Kebun</h4>
+        <label>1. Blok Kelurahan / Desa</label>
+        <select id="s-desa"><option value="ALL">-- Semua Desa (15 Desa) --</option></select>
+        <label>2. Status Lahan &amp; Fase Pertumbuhan</label>
+        <select id="s-fase">
+          <option value="ALL">-- Semua (Tebu &amp; Non-Tebu/Bera) --</option>
+          <option value="TEBU">Hanya Lahan Tebu Aktif (Fase 2, 3, 4)</option>
+          <option value="1">Fase 1: Bera / Perkecambahan</option>
+          <option value="2">Fase 2: Pertunasan</option>
+          <option value="3">Fase 3: Pemanjangan Batang</option>
+          <option value="4">Fase 4: Kemasakan (Siap Panen)</option>
+        </select>
+        <label>3. Kondisi Vegetasi (NDVI) &amp; Kesiapan</label>
+        <select id="s-ndvi">
+          <option value="ALL">-- Semua Kondisi Vegetasi --</option>
+          <option value="PANEN_OPTIMAL">Siap Panen Optimal (Fase 4, NDVI ≥ 0,60)</option>
+          <option value="SEHAT">Pertumbuhan Sehat (NDVI ≥ 0,45)</option>
+          <option value="PERLU_RAWAT">Perlu Pemeliharaan (NDVI &lt; 0,45)</option>
+        </select>
+        <div class="mini-stats">
+          <div class="mstat"><strong class="num" id="m-tebu">0 ha</strong><span>Lahan Tebu Aktif</span></div>
+          <div class="mstat"><strong class="num" id="m-bera" style="color:#a16207">0 ha</strong><span>Lahan Bera</span></div>
+          <div class="mstat"><strong class="num" id="m-panen" style="color:#15803d">0 ha</strong><span>Siap Panen (F4)</span></div>
+          <div class="mstat"><strong class="num" id="m-rawat" style="color:#d97706">0 petak</strong><span>NDVI Rendah</span></div>
+        </div>
+        <button class="btn-dark" onclick="resetF()">Reset Filter &amp; Zoom Semua</button>
+        <button class="btn-out" onclick="unduhCSV()">📥 Unduh Rekap Hasil Query (CSV)</button>
+      </div>
+      <div class="box">
+        <h4>📈 Grafik Luas per Fase (Ha)</h4>
+        <div style="height:155px;"><canvas id="chart"></canvas></div>
+      </div>
+    </aside>
+    <div id="fullmap"></div>
+  </div>
+</section>
+
+<!-- VIEW 3: PANDUAN & 9 INDIKATOR -->
+<section id="v-panduan" class="view">
+  <div class="wrap">
+    <div class="kicker">CARA PENGGUNAAN &amp; FITUR DATA</div>
+    <h3>Panduan Eksplorasi Dashboard WebGIS</h3>
+    <div class="grid3">
+      <div class="card"><div class="tag" style="color:#a16207;background:#fef9c3;">LANGKAH 1 • FILTER WILAYAH</div><h4>Pilih Blok Desa &amp; Fase Tanam</h4><p style="font-size:13px;color:var(--sub);line-height:1.6;">Buka menu <b>Peta Interaktif</b>, gunakan panel kiri untuk menyaring petak berdasarkan 15 desa di Jatitujuh, status lahan tebu vs bera, atau indeks kehijauan (NDVI).</p></div>
+      <div class="card"><div class="tag" style="color:#a16207;background:#fef9c3;">LANGKAH 2 • INSPEKSI PETAK</div><h4>Klik Poligon untuk Detail Kebun</h4><p style="font-size:13px;color:var(--sub);line-height:1.6;">Klik langsung pada salah satu poligon petak di peta untuk melihat 9 indikator agronomi, estimasi produktivitas, dan rekomendasi pengelolaan petak tersebut.</p></div>
+      <div class="card"><div class="tag" style="color:#a16207;background:#fef9c3;">LANGKAH 3 • EKSPOR DATA</div><h4>Ganti Basemap &amp; Unduh Rekap CSV</h4><p style="font-size:13px;color:var(--sub);line-height:1.6;">Gunakan kontrol layer di pojok kanan atas peta untuk beralih antara <b>Citra Satelit</b> dan <b>Peta Jalan</b>, serta klik <b>Unduh Rekap (CSV)</b> untuk membuka tabel di Excel.</p></div>
     </div>
-    <div>
-      <h5>Sumber Data &amp; Teknologi</h5>
-      <p style="line-height:1.6;">
-        • Citra Satelit Sentinel-2 Multispektral<br>
-        • Peta Batas Administrasi Desa (15 Desa)<br>
-        • Data Taksasi &amp; Masa Tanam Kebun
-      </p>
+
+    <div class="card" style="margin-top:26px;">
+      <h4>📋 Keterangan 9 Indikator Spasial Petak</h4>
+      <p style="font-size:13px;color:var(--sub);margin:6px 0 14px;">Setiap poligon petak di peta memuat 9 informasi terpadu hasil penginderaan jauh (Sentinel-2) dan data administrasi kebun:</p>
+      <div class="grid3">
+        <div class="attr"><h5>1. ID Petak</h5><p>Kode identifikasi unik (contoh: <code>P-0001</code>) untuk pelacakan setiap unit poligon kebun di lapangan.</p></div>
+        <div class="attr y"><h5>2. Nama / Blok Petak</h5><p>Menunjukkan lokasi kelurahan atau desa tempat petak berada di Kecamatan Jatitujuh (15 desa).</p></div>
+        <div class="attr"><h5>3. Luas Petak (Hektare)</h5><p>Luas bersih masing-masing poligon petak yang dihitung langsung dari geometri spasial (ha).</p></div>
+        <div class="attr y"><h5>4. Fase Pertumbuhan Tanam</h5><p>Klasifikasi 4 tahap: <b>Bera</b>, <b>Pertunasan</b>, <b>Pemanjangan Batang</b>, dan <b>Kemasakan (Siap Panen)</b>.</p></div>
+        <div class="attr"><h5>5. Estimasi Umur Tanaman</h5><p>Perkiraan umur tanaman tebu (bulan) berdasarkan data Masa Tanam (MT) dan fase pertumbuhannya.</p></div>
+        <div class="attr y"><h5>6. Status Keprasan (PC / RC)</h5><p>Status siklus tanaman apakah tanaman baru (<i>Plant Cane</i>) atau keprasan (<i>Ratoon Cane</i> RC-1 s.d. RC-3+).</p></div>
+        <div class="attr"><h5>7. Estimasi Produktivitas (Ton/ha)</h5><p>Perkiraan potensi hasil panen tebu per hektare berdasarkan data taksasi kebun dan kondisi vegetasi.</p></div>
+        <div class="attr y"><h5>8. Nilai Indeks NDVI</h5><p>Skor tingkat kehijauan dan kerapatan kanopi dari citra Sentinel-2 (0,00–1,00; makin tinggi makin rimbun).</p></div>
+        <div class="attr"><h5>9. Status &amp; Rekomendasi</h5><p>Kesimpulan kondisi otomatis seperti <i>Siap Panen Optimal</i>, <i>Pertumbuhan Sehat</i>, atau <i>Perlu Pemeliharaan</i>.</p></div>
+      </div>
     </div>
-  </footer>
+  </div>
+</section>
+
+<footer>
+  <div><h5>🌿 TEBUVISION JATITUJUH</h5><p style="line-height:1.6;">Sistem Informasi Geospasial Pemantauan Lahan Tebu dan Fase Pertumbuhan di Kecamatan Jatitujuh, Kabupaten Majalengka.</p><p style="margin-top:8px;color:#fde047;">Teknik Geodesi — Institut Teknologi Nasional Bandung</p></div>
+  <div><h5>Menu</h5><a onclick="go('beranda')">Beranda &amp; Tujuan</a><a onclick="go('peta')">Peta Interaktif</a><a onclick="go('panduan')">Panduan &amp; Indikator</a></div>
+  <div><h5>Data &amp; Teknologi</h5><p style="line-height:1.6;">• Citra Sentinel-2 Multispektral<br>• Batas Administrasi 15 Desa<br>• Data Taksasi &amp; Masa Tanam Kebun</p></div>
+</footer>
 
 <script>
-  // ===== NAVIGASI HALAMAN =====
-  let mapReady = false;
-  function bukaHalaman(nama) {
-    document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('active'));
-    document.getElementById('view-' + nama).classList.add('active');
-    document.getElementById('btn-' + nama).classList.add('active');
+  let ready = false;
+  function go(id) {
+    document.querySelectorAll('.view').forEach(e => e.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(e => e.classList.remove('active'));
+    document.getElementById('v-' + id).classList.add('active');
+    document.getElementById('t-' + id).classList.add('active');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    if (nama === 'peta') {
-      setTimeout(() => {
-        mainMap.invalidateSize();
-        if (!mapReady && tebuLayer) {
-          mainMap.fitBounds(tebuLayer.getBounds());
-          mapReady = true;
-        }
-      }, 150);
-    }
+    if (id === 'peta') setTimeout(() => { fmap.invalidateSize(); if (!ready && tLayer) { fmap.fitBounds(tLayer.getBounds()); ready = true; } }, 150);
   }
 
-  // ===== PALET WARNA TEMA TEBU (HIJAU & KUNING KEEMASAN) =====
-  const PALET = {
-    1: '#d97706', // Kuning Kecokelatan / Amber: Bera (Non-Tebu)
-    2: '#a3e635', // Hijau Pupus Kekuningan: Pertunasan
-    3: '#22c55e', // Hijau Daun Segar: Pemanjangan
-    4: '#14532d'  // Hijau Tua Pekat: Kemasakan (Siap Panen)
-  };
-  const LABEL_FASE = {
-    1: 'Bera (Non-Tebu)',
-    2: 'Pertunasan',
-    3: 'Pemanjangan',
-    4: 'Kemasakan'
-  };
-
-  function formatLuas(n) {
-    return (Number(n) || 0).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' ha';
+  const CLR = { 1:'#d97706', 2:'#a3e635', 3:'#22c55e', 4:'#14532d' };
+  const LBL = { 1:'Bera (Non-Tebu)', 2:'Pertunasan', 3:'Pemanjangan', 4:'Kemasakan' };
+  const fmt = n => (Number(n)||0).toLocaleString('id-ID', { minimumFractionDigits:1, maximumFractionDigits:1 }) + ' ha';
+  function statusVeg(p) {
+    const k = Number(p.Kelas)||1, v = Number(p.nilai_ndvi)||0;
+    if (k === 1) return { c:'BERA', t:'Lahan Bera / Siap Olah', w:'#fbbf24' };
+    if (k === 4 && v >= 0.6) return { c:'PANEN_OPTIMAL', t:'Siap Panen Optimal', w:'#fde047' };
+    if (v < 0.45) return { c:'PERLU_RAWAT', t:'Perlu Pemeliharaan (NDVI < 0,45)', w:'#fb923c' };
+    return { c:'SEHAT', t:'Pertumbuhan Vegetatif Sehat', w:'#4ade80' };
   }
 
-  function cekStatusVegetasi(p) {
-    const k = Number(p.Kelas) || 1;
-    const ndvi = Number(p.nilai_ndvi) || 0;
-    if (k === 1) return { kode: 'BERA', teks: 'Lahan Bera / Siap Olah', warna: '#fbbf24' };
-    if (k === 4 && ndvi >= 0.60) return { kode: 'PANEN_OPTIMAL', teks: 'Siap Panen Optimal', warna: '#fde047' };
-    if (ndvi < 0.45) return { kode: 'PERLU_RAWAT', teks: 'Perlu Pemeliharaan (NDVI < 0,45)', warna: '#fb923c' };
-    return { kode: 'SEHAT', teks: 'Pertumbuhan Vegetatif Sehat', warna: '#4ade80' };
-  }
+  const mmap = L.map('minimap', { attributionControl:false }).setView([-6.67, 108.28], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mmap);
 
-  // ===== INISIALISASI PETA =====
-  const heroMap = L.map('hero-minimap', { attributionControl: false }).setView([-6.67, 108.28], 11);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(heroMap);
+  const fmap = L.map('fullmap').setView([-6.67, 108.28], 12);
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}').addTo(fmap);
+  const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');
+  const lctrl = L.control.layers({ 'Citra Satelit': sat, 'Peta Jalan': osm }, {}, { position:'topright' }).addTo(fmap);
 
-  const mainMap = L.map('main-map').setView([-6.67, 108.28], 12);
-  const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri' }).addTo(mainMap);
-  const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' });
-  const ctrlLayer = L.control.layers({ "Citra Satelit": satLayer, "Peta Jalan (OSM)": osmLayer }, {}, { position: 'topright' }).addTo(mainMap);
-
-  const legCtrl = L.control({ position: 'bottomright' });
-  legCtrl.onAdd = function() {
-    const d = L.DomUtil.create('div', 'legend-card');
-    d.innerHTML = `
-      <b>Legenda Fase Pertumbuhan</b><br>
-      <span class="swatch" style="background:#14532d"></span> Fase 4: Kemasakan (Siap Panen)<br>
-      <span class="swatch" style="background:#22c55e"></span> Fase 3: Pemanjangan Batang<br>
-      <span class="swatch" style="background:#a3e635"></span> Fase 2: Pertunasan<br>
-      <span class="swatch" style="background:#d97706"></span> Fase 1: Bera (Non-Tebu)<br>
-      <span class="swatch" style="border:1.5px dashed #eab308; background:transparent"></span> Batas Desa Jatitujuh
-    `;
+  const leg = L.control({ position:'bottomright' });
+  leg.onAdd = () => {
+    const d = L.DomUtil.create('div', 'leg');
+    d.innerHTML = '<b>Legenda Fase</b><br><span class="dot" style="background:#14532d"></span>Fase 4: Kemasakan<br><span class="dot" style="background:#22c55e"></span>Fase 3: Pemanjangan<br><span class="dot" style="background:#a3e635"></span>Fase 2: Pertunasan<br><span class="dot" style="background:#d97706"></span>Fase 1: Bera (Non-Tebu)<br><span class="dot" style="border:1.5px dashed #eab308"></span>Batas Desa';
     return d;
   };
-  legCtrl.addTo(mainMap);
+  leg.addTo(fmap);
 
-  let datasetPetak = null;
-  let tebuLayer = null;
-  let batasDesaLayer = null;
-  let chartObj = null;
-  let rekapFilterSaatIni = null;
+  let raw = null, tLayer = null, dLayer = null, chart = null, lastSum = null;
 
-  // Muat Batas Desa
-  fetch('btas_ds_jatitujuh.geojson')
-    .then(r => r.ok ? r.json() : null)
-    .then(geoDesa => {
-      if (!geoDesa) return;
-      batasDesaLayer = L.geoJSON(geoDesa, {
-        style: { color: '#eab308', weight: 2, dashArray: '5,5', fillOpacity: 0.02 },
-        onEachFeature: (f, l) => {
-          if (f.properties.NAMOBJ) l.bindTooltip('Desa ' + f.properties.NAMOBJ, { direction: 'center' });
-        }
-      }).addTo(mainMap);
-      ctrlLayer.addOverlay(batasDesaLayer, "Batas Administrasi Desa");
+  fetch('btas_ds_jatitujuh.geojson').then(r => r.ok ? r.json() : null).then(g => {
+    if (!g) return;
+    dLayer = L.geoJSON(g, { style:{ color:'#eab308', weight:2, dashArray:'5,5', fillOpacity:0.02 }, onEachFeature:(f,l)=>{ if(f.properties.NAMOBJ) l.bindTooltip('Desa '+f.properties.NAMOBJ,{direction:'center'}); } }).addTo(fmap);
+    lctrl.addOverlay(dLayer, 'Batas Desa');
+  });
+
+  fetch('petak_tebu_jatitujuh.geojson').then(r => r.json()).then(data => {
+    raw = data;
+    const mg = L.geoJSON(data, { style: f => ({ fillColor: CLR[Number(f.properties.Kelas)]||'#888', color:'none', fillOpacity:0.88 }) }).addTo(mmap);
+    mmap.fitBounds(mg.getBounds());
+
+    const ds = new Set();
+    data.features.forEach(f => { if (f.properties.NAMOBJ) ds.add(f.properties.NAMOBJ); });
+    const sel = document.getElementById('s-desa');
+    Array.from(ds).sort().forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = 'Desa ' + n; sel.appendChild(o); });
+
+    let j = {1:0,2:0,3:0,4:0}, l = {1:0,2:0,3:0,4:0};
+    data.features.forEach(f => { const k = Number(f.properties.Kelas)||1; j[k]++; l[k] += Number(f.properties.Luas_ha)||0; });
+    const totP = data.features.length, tebuP = j[2]+j[3]+j[4], tebuL = l[2]+l[3]+l[4], allL = tebuL + l[1];
+
+    document.getElementById('h-cnt').innerText = totP.toLocaleString('id-ID') + ' Petak';
+    document.getElementById('k-poly').innerText = totP.toLocaleString('id-ID');
+    document.getElementById('k-sub').innerText = `${tebuP.toLocaleString('id-ID')} petak tebu + ${j[1].toLocaleString('id-ID')} bera`;
+    document.getElementById('k-tebu').innerText = fmt(tebuL);
+    document.getElementById('k-bera').innerText = fmt(l[1]);
+
+    document.getElementById('bars-tebu').innerHTML = [2,3,4].map(k => {
+      const p = tebuL ? (l[k]/tebuL*100) : 0;
+      return `<div class="bar-item"><div class="bar-top"><span><span class="dot" style="background:${CLR[k]}"></span>${LBL[k]}</span><span class="num">${j[k].toLocaleString('id-ID')} petak • ${p.toFixed(1)}% (${fmt(l[k])})</span></div><div class="bar-bg"><div class="bar-fill" style="width:${p}%;background:${CLR[k]}"></div></div></div>`;
+    }).join('');
+
+    const pT = allL ? (tebuL/allL*100) : 0, pB = allL ? (l[1]/allL*100) : 0;
+    document.getElementById('bars-all').innerHTML = `
+      <div class="bar-item"><div class="bar-top"><span><span class="dot" style="background:#22c55e"></span>Lahan Tebu Aktif (Fase 2–4)</span><span class="num">${pT.toFixed(1)}% (${fmt(tebuL)})</span></div><div class="bar-bg"><div class="bar-fill" style="width:${pT}%;background:#22c55e"></div></div></div>
+      <div class="bar-item"><div class="bar-top"><span><span class="dot" style="background:#d97706"></span>Non-Tebu / Lahan Bera</span><span class="num">${pB.toFixed(1)}% (${fmt(l[1])})</span></div><div class="bar-bg"><div class="bar-fill" style="width:${pB}%;background:#d97706"></div></div></div>
+      <div style="margin-top:14px;font-size:12.5px;display:flex;justify-content:space-between;"><b>Total Area Terklasifikasi:</b><b class="num">${fmt(allL)}</b></div>`;
+
+    filterMap(false);
+  });
+
+  function filterMap(zoom = true) {
+    if (!raw) return;
+    const dV = document.getElementById('s-desa').value, fV = document.getElementById('s-fase').value, nV = document.getElementById('s-ndvi').value;
+    const res = raw.features.filter(f => {
+      const p = f.properties, st = statusVeg(p);
+      return (dV==='ALL'||p.NAMOBJ===dV) && (fV==='ALL'||(fV==='TEBU'&&Number(p.Kelas)>=2)||String(p.Kelas)===fV) && (nV==='ALL'||st.c===nV);
     });
+    if (tLayer) { fmap.removeLayer(tLayer); lctrl.removeLayer(tLayer); }
+    let s = {1:0,2:0,3:0,4:0}, rawat = 0;
+    res.forEach(f => { const k = Number(f.properties.Kelas)||1; s[k] += Number(f.properties.Luas_ha)||0; if(statusVeg(f.properties).c==='PERLU_RAWAT') rawat++; });
 
-  // Muat Dataset Petak Tebu Utama
-  fetch('petak_tebu_jatitujuh.geojson')
-    .then(r => r.json())
-    .then(data => {
-      datasetPetak = data;
-
-      // Render Mini Map di Hero
-      const miniGeo = L.geoJSON(data, {
-        style: f => ({
-          fillColor: PALET[Number(f.properties.Kelas)] || '#888',
-          color: 'none', fillOpacity: 0.88
-        })
-      }).addTo(heroMap);
-      heroMap.fitBounds(miniGeo.getBounds());
-
-      // Isi Dropdown 15 Desa
-      const setDesa = new Set();
-      data.features.forEach(f => { if (f.properties.NAMOBJ) setDesa.add(f.properties.NAMOBJ); });
-      const elDesa = document.getElementById('sel-desa');
-      Array.from(setDesa).sort().forEach(nama => {
-        const o = document.createElement('option');
-        o.value = nama; o.textContent = 'Desa ' + nama;
-        elDesa.appendChild(o);
-      });
-
-      hitungStatistikBeranda(data.features);
-      jalankanFilter(false);
-    });
-
-  function hitungStatistikBeranda(features) {
-    let jml = { 1: 0, 2: 0, 3: 0, 4: 0 };
-    let luas = { 1: 0, 2: 0, 3: 0, 4: 0 };
-
-    features.forEach(f => {
-      const k = Number(f.properties.Kelas) || 1;
-      const l = Number(f.properties.Luas_ha) || 0;
-      jml[k]++; luas[k] += l;
-    });
-
-    const totalPetak = features.length;
-    const tebuPetak = jml[2] + jml[3] + jml[4];
-    const tebuLuas = luas[2] + luas[3] + luas[4];
-    const totalSemuaLuas = tebuLuas + luas[1];
-
-    document.getElementById('hero-count').innerText = totalPetak.toLocaleString('id-ID') + ' Petak';
-    document.getElementById('kpi-poly').innerText = totalPetak.toLocaleString('id-ID');
-    document.getElementById('kpi-poly-sub').innerText = `${tebuPetak.toLocaleString('id-ID')} petak tebu + ${jml[1].toLocaleString('id-ID')} poligon bera`;
-    document.getElementById('kpi-tebu-total').innerText = formatLuas(tebuLuas);
-    document.getElementById('kpi-bera-total').innerText = formatLuas(luas[1]);
-
-    // Progress Bar Kiri (Fase Tebu Aktif)
-    let htmlKiri = '';
-    [2, 3, 4].forEach(k => {
-      const p = tebuLuas > 0 ? (luas[k] / tebuLuas * 100) : 0;
-      htmlKiri += `
-        <div class="prog-row">
-          <div class="prog-top">
-            <span><span class="swatch" style="background:${PALET[k]}"></span>${LABEL_FASE[k]}</span>
-            <span class="num-font">${jml[k].toLocaleString('id-ID')} petak • ${p.toFixed(1)}% (${formatLuas(luas[k])})</span>
-          </div>
-          <div class="prog-bg"><div class="prog-bar" style="width:${p}%; background:${PALET[k]}"></div></div>
-        </div>`;
-    });
-    document.getElementById('comp-tebu-bars').innerHTML = htmlKiri;
-
-    // Progress Bar Kanan (Tebu vs Bera)
-    const pTebu = totalSemuaLuas > 0 ? (tebuLuas / totalSemuaLuas * 100) : 0;
-    const pBera = totalSemuaLuas > 0 ? (luas[1] / totalSemuaLuas * 100) : 0;
-    document.getElementById('comp-all-bars').innerHTML = `
-      <div class="prog-row">
-        <div class="prog-top">
-          <span><span class="swatch" style="background:#22c55e"></span>Lahan Tebu Aktif (Fase 2–4)</span>
-          <span class="num-font">${pTebu.toFixed(1)}% (${formatLuas(tebuLuas)})</span>
-        </div>
-        <div class="prog-bg"><div class="prog-bar" style="width:${pTebu}%; background:#22c55e"></div></div>
-      </div>
-      <div class="prog-row">
-        <div class="prog-top">
-          <span><span class="swatch" style="background:#d97706"></span>Non-Tebu / Lahan Bera (Fase 1)</span>
-          <span class="num-font">${pBera.toFixed(1)}% (${formatLuas(luas[1])})</span>
-        </div>
-        <div class="prog-bg"><div class="prog-bar" style="width:${pBera}%; background:#d97706"></div></div>
-      </div>
-      <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border-soft); font-size:12.5px; display:flex; justify-content:space-between;">
-        <b>Total Area Terklasifikasi:</b>
-        <b class="num-font" style="color:var(--cane-dark);">${formatLuas(totalSemuaLuas)}</b>
-      </div>
-    `;
-  }
-
-  function jalankanFilter(autoZoom = true) {
-    if (!datasetPetak) return;
-    const dVal = document.getElementById('sel-desa').value;
-    const fVal = document.getElementById('sel-fase').value;
-    const nVal = document.getElementById('sel-ndvi').value;
-
-    const hasil = datasetPetak.features.filter(f => {
-      const p = f.properties;
-      const st = cekStatusVegetasi(p);
-      const okD = (dVal === 'ALL') || (p.NAMOBJ === dVal);
-      const okF = (fVal === 'ALL') || (fVal === 'TEBU' && Number(p.Kelas) >= 2) || (String(p.Kelas) === fVal);
-      const okN = (nVal === 'ALL') || (st.kode === nVal);
-      return okD && okF && okN;
-    });
-
-    if (tebuLayer) {
-      mainMap.removeLayer(tebuLayer);
-      ctrlLayer.removeLayer(tebuLayer);
-    }
-
-    let sumLuas = { 1: 0, 2: 0, 3: 0, 4: 0 };
-    let cntRawat = 0;
-
-    hasil.forEach(f => {
-      const k = Number(f.properties.Kelas) || 1;
-      sumLuas[k] += Number(f.properties.Luas_ha) || 0;
-      if (cekStatusVegetasi(f.properties).kode === 'PERLU_RAWAT') cntRawat++;
-    });
-
-    tebuLayer = L.geoJSON({ type: 'FeatureCollection', features: hasil }, {
-      style: f => ({
-        fillColor: PALET[Number(f.properties.Kelas)] || '#888',
-        color: '#143622', weight: 0.5, fillOpacity: 0.86
-      }),
+    tLayer = L.geoJSON({ type:'FeatureCollection', features:res }, {
+      style: f => ({ fillColor: CLR[Number(f.properties.Kelas)]||'#888', color:'#143622', weight:0.5, fillOpacity:0.86 }),
       onEachFeature: (f, l) => {
-        const p = f.properties;
-        const st = cekStatusVegetasi(p);
-        l.bindPopup(`
-          <table class="popup-table">
-            <tr><th>Atribut</th><th style="text-align:right;">Informasi</th></tr>
-            <tr><td>ID Petak</td><td>${p.id_petak || '-'}</td></tr>
-            <tr><td>Nama/blok petak</td><td>${p.blok || p.NAMOBJ || '-'}</td></tr>
-            <tr><td>Luas petak</td><td>${(Number(p.Luas_ha) || 0).toFixed(2).replace('.', ',')} ha</td></tr>
-            <tr><td>Fase tanam</td><td>${p.fase_tanam || p.Kelas_Fase || '-'}</td></tr>
-            <tr><td>Umur tanaman</td><td>${p.umur_bln || '-'}</td></tr>
-            <tr><td>Jumlah keprasan</td><td>${p.keprasan || '-'}</td></tr>
-            <tr><td>Produktivitas</td><td>${p.produktiv ? String(p.produktiv).replace('.', ',') + ' Ton/ha' : '-'}</td></tr>
-            <tr><td>Nilai NDVI</td><td>${p.nilai_ndvi ? String(p.nilai_ndvi).replace('.', ',') : '-'}</td></tr>
-            <tr><td>Status Vegetasi</td><td style="color:${st.warna};">${st.teks}</td></tr>
-          </table>
-        `);
+        const p = f.properties, st = statusVeg(p);
+        l.bindPopup(`<table class="ptbl"><tr><th>Atribut</th><th style="text-align:right">Informasi</th></tr>
+          <tr><td>ID Petak</td><td>${p.id_petak||'-'}</td></tr>
+          <tr><td>Nama/blok petak</td><td>${p.blok||p.NAMOBJ||'-'}</td></tr>
+          <tr><td>Luas petak</td><td>${(Number(p.Luas_ha)||0).toFixed(2).replace('.',',')} ha</td></tr>
+          <tr><td>Fase tanam</td><td>${p.fase_tanam||p.Kelas_Fase||'-'}</td></tr>
+          <tr><td>Umur tanaman</td><td>${p.umur_bln||'-'}</td></tr>
+          <tr><td>Jumlah keprasan</td><td>${p.keprasan||'-'}</td></tr>
+          <tr><td>Produktivitas</td><td>${p.produktiv?String(p.produktiv).replace('.',',')+' Ton/ha':'-'}</td></tr>
+          <tr><td>Nilai NDVI</td><td>${p.nilai_ndvi?String(p.nilai_ndvi).replace('.',','):'-'}</td></tr>
+          <tr><td>Status Vegetasi</td><td style="color:${st.w}">${st.t}</td></tr></table>`);
       }
-    }).addTo(mainMap);
+    }).addTo(fmap);
+    lctrl.addOverlay(tLayer, 'Petak Lahan Tebu');
+    if (dLayer) dLayer.bringToFront();
+    if (zoom && res.length) fmap.fitBounds(tLayer.getBounds(), { padding:[20,20] });
 
-    ctrlLayer.addOverlay(tebuLayer, "Petak Lahan Tebu & Bera");
-    if (batasDesaLayer) batasDesaLayer.bringToFront();
+    lastSum = s;
+    document.getElementById('m-tebu').innerText = fmt(s[2]+s[3]+s[4]);
+    document.getElementById('m-bera').innerText = fmt(s[1]);
+    document.getElementById('m-panen').innerText = fmt(s[4]);
+    document.getElementById('m-rawat').innerText = rawat + ' petak';
 
-    if (autoZoom && hasil.length > 0) {
-      mainMap.fitBounds(tebuLayer.getBounds(), { padding: [20, 20] });
-    }
-
-    rekapFilterSaatIni = sumLuas;
-    document.getElementById('m-tebu').innerText = formatLuas(sumLuas[2] + sumLuas[3] + sumLuas[4]);
-    document.getElementById('m-bera').innerText = formatLuas(sumLuas[1]);
-    document.getElementById('m-panen').innerText = formatLuas(sumLuas[4]);
-    document.getElementById('m-rawat').innerText = cntRawat + ' petak';
-
-    const ctx = document.getElementById('chartSidebar').getContext('2d');
-    if (chartObj) chartObj.destroy();
-    chartObj = new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: ['Bera', 'Pertunasan', 'Pemanjangan', 'Kemasakan'],
-        datasets: [{
-          data: [sumLuas[1].toFixed(1), sumLuas[2].toFixed(1), sumLuas[3].toFixed(1), sumLuas[4].toFixed(1)],
-          backgroundColor: [PALET[1], PALET[2], PALET[3], PALET[4]],
-          borderRadius: 6
-        }]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: { x: { ticks: { font: { size: 10 } } }, y: { ticks: { font: { size: 10 } } } }
-      }
+    if (chart) chart.destroy();
+    chart = new Chart(document.getElementById('chart'), {
+      type:'bar', data:{ labels:['Bera','Pertunasan','Pemanjangan','Kemasakan'], datasets:[{ data:[s[1].toFixed(1),s[2].toFixed(1),s[3].toFixed(1),s[4].toFixed(1)], backgroundColor:[CLR[1],CLR[2],CLR[3],CLR[4]], borderRadius:5 }] },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ font:{ size:10 } } }, y:{ ticks:{ font:{ size:10 } } } } }
     });
   }
 
-  function resetFilter() {
-    document.getElementById('sel-desa').value = 'ALL';
-    document.getElementById('sel-fase').value = 'ALL';
-    document.getElementById('sel-ndvi').value = 'ALL';
-    jalankanFilter(true);
-  }
-
-  function downloadCSV() {
-    if (!rekapFilterSaatIni) return;
-    const d = document.getElementById('sel-desa').value;
-    const rows = ['Wilayah;Fase_Pertumbuhan;Luas_Ha'];
-    [1, 2, 3, 4].forEach(k => rows.push(`${d};${LABEL_FASE[k]};${rekapFilterSaatIni[k].toFixed(2).replace('.', ',')}`));
-    const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  function resetF() { document.getElementById('s-desa').value='ALL'; document.getElementById('s-fase').value='ALL'; document.getElementById('s-ndvi').value='ALL'; filterMap(true); }
+  function unduhCSV() {
+    if (!lastSum) return;
+    const d = document.getElementById('s-desa').value, rows = ['Wilayah;Fase;Luas_Ha'];
+    [1,2,3,4].forEach(k => rows.push(`${d};${LBL[k]};${lastSum[k].toFixed(2).replace('.',',')}`));
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `Rekap_Fase_Tebu_${d}.csv`;
-    a.click();
+    a.href = URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\r\n')], { type:'text/csv;charset=utf-8;' }));
+    a.download = `Rekap_Tebu_${d}.csv`; a.click();
   }
-
-  document.getElementById('sel-desa').addEventListener('change', () => jalankanFilter(true));
-  document.getElementById('sel-fase').addEventListener('change', () => jalankanFilter(false));
-  document.getElementById('sel-ndvi').addEventListener('change', () => jalankanFilter(false));
+  document.getElementById('s-desa').onchange = () => filterMap(true);
+  document.getElementById('s-fase').onchange = () => filterMap(false);
+  document.getElementById('s-ndvi').onchange = () => filterMap(false);
 </script>
 </body>
 </html>
