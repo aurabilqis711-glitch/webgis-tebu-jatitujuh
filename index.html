@@ -15,7 +15,7 @@
     h1,h2,h3,h4,h5 { font-family:'Outfit',sans-serif; }
     .num { font-family:'Space Grotesk',sans-serif; }
 
-    /* LATAR BELAKANG FOTO KEBUN TEBU REAL + ANIMASI ANGIN */
+    /* LATAR FOTO KEBUN TEBU REAL + ANIMASI ANGIN */
     .cane-bg { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
     .cane-photo {
       position:absolute; inset:-4%;
@@ -33,7 +33,7 @@
       100% { transform: scale(1.08) translateX(1.5%) skewX(0.8deg); }
     }
 
-    /* HEADER & TOMBOL NAVIGASI (TENANG SAAT DIAM, BERGERAK SAAT HOVER/TEKAN) */
+    /* HEADER & TOMBOL NAVIGASI */
     header { position:sticky; top:0; z-index:2000; background:rgba(244,247,241,.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); padding:11px 5%; display:flex; justify-content:space-between; align-items:center; }
     .brand { display:flex; align-items:center; gap:12px; cursor:pointer; }
     .logo { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,var(--dark),var(--gold)); color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; }
@@ -47,8 +47,6 @@
       font-weight:700; color:var(--dark); cursor:pointer; transition:all .25s ease; z-index:1;
     }
     .tab span { position:relative; z-index:2; }
-
-    /* Gelombang hanya aktif saat kursor diarahkan (hover) ke tab yang belum aktif */
     .tab:not(.active)::before {
       content:""; position:absolute; left:-25%; top:120%; width:150%; height:190%;
       border-radius:42%; background:linear-gradient(135deg, #2e7d32, #eab308);
@@ -58,13 +56,7 @@
     .tab:not(.active):hover::before { top:-22%; animation: riakHover 2.8s linear infinite; }
     .tab:active { transform: scale(0.95); }
     @keyframes riakHover { 0%{transform:rotate(0deg);} 100%{transform:rotate(360deg);} }
-
-    /* Tab aktif tampil bersih & tegas tanpa berputar terus-menerus */
-    .tab.active {
-      background: linear-gradient(135deg, var(--dark), var(--mid));
-      border-color: var(--gold); color: #fef08a;
-      box-shadow: 0 4px 12px rgba(20,54,34,.2);
-    }
+    .tab.active { background: linear-gradient(135deg, var(--dark), var(--mid)); border-color: var(--gold); color: #fef08a; box-shadow: 0 4px 12px rgba(20,54,34,.2); }
 
     .view { display:none; position:relative; z-index:1; } .view.active { display:block; }
     .wrap { max-width:1200px; margin:28px auto; padding:0 5%; }
@@ -107,7 +99,7 @@
     .bar-bg { height:9px; background:#e6ede2; border-radius:99px; overflow:hidden; }
     .bar-fill { height:100%; border-radius:99px; }
 
-    /* PETA PENUH */
+    /* PETA PENUH & IKON FASILITAS KEBUN */
     .map-wrap { display:flex; height:calc(100vh - 64px); }
     .side { width:350px; background:rgba(255,255,255,.96); border-right:1px solid var(--line); padding:14px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; }
     .box { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:13px; }
@@ -121,14 +113,20 @@
     .btn-out { width:100%; padding:8px; border:1px solid #cbd5c0; border-radius:8px; background:#fff; color:var(--dark); font-weight:600; font-size:12px; cursor:pointer; margin-top:6px; }
     #fullmap { flex:1; height:100%; }
 
+    .poi-pin {
+      width:30px; height:30px; border-radius:50%; background:#143622;
+      border:2.5px solid #eab308; color:#fde047; display:flex; align-items:center;
+      justify-content:center; font-size:14px; box-shadow:0 3px 10px rgba(0,0,0,0.45);
+    }
     .leaflet-popup-content-wrapper { background:#102418; color:#fff; border-radius:10px; border:1px solid var(--gold); }
     .leaflet-popup-tip { background:#102418; }
     .ptbl { width:265px; font-size:12px; border-collapse:collapse; }
     .ptbl th { text-align:left; padding:6px; border-bottom:1px solid #2d4f3a; color:#fde047; }
     .ptbl td { padding:5px 6px; border-bottom:1px solid #1d3b29; }
     .ptbl td:last-child { font-weight:600; text-align:right; }
-    .leg { background:rgba(255,255,255,.95); padding:10px 12px; border-radius:10px; border:1px solid var(--line); font-size:11.5px; line-height:1.7; }
+    .leg { background:rgba(255,255,255,.95); padding:10px 12px; border-radius:10px; border:1px solid var(--line); font-size:11.5px; line-height:1.75; }
     .dot { display:inline-block; width:12px; height:12px; margin-right:5px; vertical-align:middle; border-radius:3px; }
+    .poi-dot { display:inline-block; width:12px; height:12px; margin-right:5px; vertical-align:middle; border-radius:50%; background:#143622; border:2px solid #eab308; }
 
     .attr { background:rgba(244,247,241,.85); border:1px solid var(--line); border-left:4px solid var(--green); border-radius:10px; padding:14px; }
     .attr.y { border-left-color:var(--gold); }
@@ -143,7 +141,6 @@
 </head>
 <body>
 
-<!-- LATAR PERKEBUNAN TEBU REAL + GERAKAN ANGIN LEMBUT -->
 <div class="cane-bg" aria-hidden="true">
   <div class="cane-photo"></div>
   <div class="cane-overlay"></div>
@@ -284,7 +281,7 @@
     <h3>Panduan Eksplorasi Dashboard WebGIS</h3>
     <div class="grid3">
       <div class="card"><div class="tag" style="color:#a16207;background:#fef9c3;">LANGKAH 1 • FILTER WILAYAH</div><h4>Pilih Blok Desa &amp; Fase Tanam</h4><p style="font-size:13px;color:var(--sub);line-height:1.6;">Buka menu <b>Peta Interaktif</b>, gunakan panel kiri untuk menyaring petak berdasarkan 15 desa di Jatitujuh, status lahan tebu vs bera, atau indeks kehijauan (NDVI).</p></div>
-      <div class="card"><div class="tag" style="color:#a16207;background:#fef9c3;">LANGKAH 2 • INSPEKSI PETAK</div><h4>Klik Poligon untuk Detail Kebun</h4><p style="font-size:13px;color:var(--sub);line-height:1.6;">Klik langsung pada salah satu poligon petak di peta untuk melihat 9 indikator agronomi, estimasi produktivitas, dan rekomendasi pengelolaan petak tersebut.</p></div>
+      <div class="card"><div class="tag" style="color:#a16207;background:#fef9c3;">LANGKAH 2 • INSPEKSI PETAK</div><h4>Klik Poligon &amp; Titik Fasilitas</h4><p style="font-size:13px;color:var(--sub);line-height:1.6;">Klik langsung pada poligon petak untuk melihat 9 indikator agronomi, atau klik ikon bulat hijau-emas untuk melihat lokasi Pabrik Gula, BPP, dan pos logistik kebun.</p></div>
       <div class="card"><div class="tag" style="color:#a16207;background:#fef9c3;">LANGKAH 3 • EKSPOR DATA</div><h4>Ganti Basemap &amp; Unduh Rekap CSV</h4><p style="font-size:13px;color:var(--sub);line-height:1.6;">Gunakan kontrol layer di pojok kanan atas peta untuk beralih antara <b>Citra Satelit</b> dan <b>Peta Jalan</b>, serta klik <b>Unduh Rekap (CSV)</b> untuk membuka tabel di Excel.</p></div>
     </div>
 
@@ -309,7 +306,7 @@
 <footer>
   <div><h5>🌿 TEBUVISION JATITUJUH</h5><p style="line-height:1.6;">Sistem Informasi Geospasial Pemantauan Lahan Tebu dan Fase Pertumbuhan di Kecamatan Jatitujuh, Kabupaten Majalengka.</p><p style="margin-top:8px;color:#fde047;">Teknik Geodesi — Institut Teknologi Nasional Bandung</p></div>
   <div><h5>Menu</h5><a onclick="go('beranda')">Beranda &amp; Tujuan</a><a onclick="go('peta')">Peta Interaktif</a><a onclick="go('panduan')">Panduan &amp; Indikator</a></div>
-  <div><h5>Data &amp; Teknologi</h5><p style="line-height:1.6;">• Citra Sentinel-2 Multispektral<br>• Batas Administrasi 15 Desa<br>• Data Taksasi &amp; Masa Tanam Kebun</p></div>
+  <div><h5>Data &amp; Teknologi</h5><p style="line-height:1.6;">• Citra Sentinel-2 Multispektral<br>• Batas Administrasi 15 Desa<br>• Titik Fasilitas &amp; Logistik Perkebunan</p></div>
 </footer>
 
 <script>
@@ -342,10 +339,33 @@
   const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');
   const lctrl = L.control.layers({ 'Citra Satelit': sat, 'Peta Jalan': osm }, {}, { position:'topright' }).addTo(fmap);
 
+  // 4 TITIK FASILITAS & LOGISTIK PERKEBUNAN TEBU JATITUJUH
+  const fasilitasKebun = [
+    { nama:'Pabrik Gula (PG) Jatitujuh — PT PG Rajawali II', ico:'🏭', desa:'Sumber Kulon / Jatitujuh', lat:-6.6435, lng:108.2735, peran:'Pusat pengolahan dan penggilingan utama hasil panen tebu dari seluruh blok kebun.' },
+    { nama:'Pos Timbangan & Stasiun Angkut (TMA) Tengah', ico:'⚖️', desa:'Jatitengah', lat:-6.6680, lng:108.2680, peran:'Titik pengumpulan, pencatatan tonase, dan muat angkut tebu siap panen (Fase 4).' },
+    { nama:'Balai Penyuluhan Pertanian (BPP) Kec. Jatitujuh', ico:'🏛️', desa:'Jatitujuh', lat:-6.6585, lng:108.2545, peran:'Pusat koordinasi penyuluh lapangan, pendampingan petani mitra, dan distribusi sarana tanam.' },
+    { nama:'Saluran Induk Irigasi Perkebunan', ico:'💧', desa:'Pilangsari', lat:-6.6820, lng:108.2510, peran:'Akses jaringan pengairan utama untuk mendukung fase pertunasan dan pemanjangan batang.' }
+  ];
+
+  const poiGroup = L.layerGroup().addTo(fmap);
+  fasilitasKebun.forEach(item => {
+    const iconHtml = L.divIcon({ className:'', html:`<div class="poi-pin">${item.ico}</div>`, iconSize:[30,30], iconAnchor:[15,15] });
+    L.marker([item.lat, item.lng], { icon: iconHtml })
+      .bindTooltip(item.nama, { direction:'top', offset:[0,-12] })
+      .bindPopup(`<table class="ptbl">
+        <tr><th colspan="2">${item.ico} ${item.nama}</th></tr>
+        <tr><td>Lokasi Desa</td><td>${item.desa}</td></tr>
+        <tr><td>Koordinat</td><td>${Math.abs(item.lat).toFixed(4)}°LS, ${item.lng.toFixed(4)}°BT</td></tr>
+        <tr><td colspan="2" style="text-align:left;color:#e2e8f0;font-weight:400;padding-top:7px;">${item.peran}</td></tr>
+      </table>`)
+      .addTo(poiGroup);
+  });
+  lctrl.addOverlay(poiGroup, 'Fasilitas & Titik Penting Kebun');
+
   const leg = L.control({ position:'bottomright' });
   leg.onAdd = () => {
     const d = L.DomUtil.create('div', 'leg');
-    d.innerHTML = '<b>Legenda Fase</b><br><span class="dot" style="background:#14532d"></span>Fase 4: Kemasakan<br><span class="dot" style="background:#22c55e"></span>Fase 3: Pemanjangan<br><span class="dot" style="background:#a3e635"></span>Fase 2: Pertunasan<br><span class="dot" style="background:#d97706"></span>Fase 1: Bera (Non-Tebu)<br><span class="dot" style="border:1.5px dashed #eab308"></span>Batas Desa';
+    d.innerHTML = '<b>Legenda Peta</b><br><span class="dot" style="background:#14532d"></span>Fase 4: Kemasakan<br><span class="dot" style="background:#22c55e"></span>Fase 3: Pemanjangan<br><span class="dot" style="background:#a3e635"></span>Fase 2: Pertunasan<br><span class="dot" style="background:#d97706"></span>Fase 1: Bera (Non-Tebu)<br><span class="dot" style="border:1.5px dashed #eab308"></span>Batas Desa<br><span class="poi-dot"></span>Fasilitas &amp; Pos Kebun';
     return d;
   };
   leg.addTo(fmap);
@@ -354,23 +374,28 @@
 
   fetch('btas_ds_jatitujuh.geojson').then(r => r.ok ? r.json() : null).then(g => {
     if (!g) return;
-    dLayer = L.geoJSON(g, { style:{ color:'#eab308', weight:2, dashArray:'5,5', fillOpacity:0.02 }, onEachFeature:(f,l)=>{ if(f.properties.NAMOBJ) l.bindTooltip('Desa '+f.properties.NAMOBJ,{direction:'center'}); } }).addTo(fmap);
+    dLayer = L.geoJSON(g, {
+      filter: f => f.geometry && f.geometry.type !== 'Point',
+      style:{ color:'#eab308', weight:2, dashArray:'5,5', fillOpacity:0.02 },
+      onEachFeature:(f,l)=>{ if(f.properties.NAMOBJ) l.bindTooltip('Desa '+f.properties.NAMOBJ,{direction:'center'}); }
+    }).addTo(fmap);
     lctrl.addOverlay(dLayer, 'Batas Desa');
   });
 
   fetch('petak_tebu_jatitujuh.geojson').then(r => r.json()).then(data => {
     raw = data;
-    const mg = L.geoJSON(data, { style: f => ({ fillColor: CLR[Number(f.properties.Kelas)]||'#888', color:'none', fillOpacity:0.88 }) }).addTo(mmap);
+    const polyOnly = data.features.filter(f => f.geometry && f.geometry.type !== 'Point');
+    const mg = L.geoJSON({ type:'FeatureCollection', features:polyOnly }, { style: f => ({ fillColor: CLR[Number(f.properties.Kelas)]||'#888', color:'none', fillOpacity:0.88 }) }).addTo(mmap);
     mmap.fitBounds(mg.getBounds());
 
     const ds = new Set();
-    data.features.forEach(f => { if (f.properties.NAMOBJ) ds.add(f.properties.NAMOBJ); });
+    polyOnly.forEach(f => { if (f.properties.NAMOBJ) ds.add(f.properties.NAMOBJ); });
     const sel = document.getElementById('s-desa');
     Array.from(ds).sort().forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = 'Desa ' + n; sel.appendChild(o); });
 
     let j = {1:0,2:0,3:0,4:0}, l = {1:0,2:0,3:0,4:0};
-    data.features.forEach(f => { const k = Number(f.properties.Kelas)||1; j[k]++; l[k] += Number(f.properties.Luas_ha)||0; });
-    const totP = data.features.length, tebuP = j[2]+j[3]+j[4], tebuL = l[2]+l[3]+l[4], allL = tebuL + l[1];
+    polyOnly.forEach(f => { const k = Number(f.properties.Kelas)||1; j[k]++; l[k] += Number(f.properties.Luas_ha)||0; });
+    const totP = polyOnly.length, tebuP = j[2]+j[3]+j[4], tebuL = l[2]+l[3]+l[4], allL = tebuL + l[1];
 
     document.getElementById('h-cnt').innerText = totP.toLocaleString('id-ID') + ' Petak';
     document.getElementById('k-poly').innerText = totP.toLocaleString('id-ID');
@@ -396,6 +421,7 @@
     if (!raw) return;
     const dV = document.getElementById('s-desa').value, fV = document.getElementById('s-fase').value, nV = document.getElementById('s-ndvi').value;
     const res = raw.features.filter(f => {
+      if (!f.geometry || f.geometry.type === 'Point') return false;
       const p = f.properties, st = statusVeg(p);
       return (dV==='ALL'||p.NAMOBJ===dV) && (fV==='ALL'||(fV==='TEBU'&&Number(p.Kelas)>=2)||String(p.Kelas)===fV) && (nV==='ALL'||st.c===nV);
     });
