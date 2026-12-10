@@ -11,44 +11,30 @@
   <style>
     :root { --dark:#143622; --mid:#1f5133; --green:#2e7d32; --gold:#eab308; --gdark:#a16207; --bg:#f4f7f1; --line:#d5e0d0; --txt:#16241b; --sub:#526658; }
     * { box-sizing:border-box; margin:0; padding:0; }
-    body {
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 12% 18%, rgba(234,179,8,0.12) 0%, transparent 38%),
-        radial-gradient(circle at 88% 75%, rgba(46,125,50,0.12) 0%, transparent 42%),
-        linear-gradient(to right, rgba(20,54,34,0.035) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(20,54,34,0.035) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px;
-      color:var(--txt); font-family:'Inter',sans-serif; overflow-x:hidden;
-    }
+    body { background:var(--bg); color:var(--txt); font-family:'Inter',sans-serif; overflow-x:hidden; }
     h1,h2,h3,h4,h5 { font-family:'Outfit',sans-serif; }
     .num { font-family:'Space Grotesk',sans-serif; }
 
-    /* LATAR BELAKANG KEBUN TEBU BERGOYANG & PARTIKEL CAHAYA */
+    /* LATAR BELAKANG FOTO KEBUN TEBU REAL + ANIMASI ANGIN */
     .cane-bg { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
-    .cane-sway {
-      position:absolute; bottom:-12px; left:-5%; width:110%; height:190px; opacity:0.16;
-      transform-origin: bottom center;
-      animation: anginKebun 7s ease-in-out infinite alternate;
+    .cane-photo {
+      position:absolute; inset:-4%;
+      background-image: url('https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=1600&q=80');
+      background-size: cover; background-position: center bottom;
+      opacity: 0.16; filter: saturate(1.2) contrast(1.05);
+      animation: anginTebu 16s ease-in-out infinite alternate;
     }
-    .cane-sway.back { opacity:0.09; height:230px; animation-duration:10s; animation-direction:alternate-reverse; }
-    @keyframes anginKebun {
-      0% { transform: skewX(-2.5deg) translateX(-8px); }
-      100% { transform: skewX(2.5deg) translateX(8px); }
+    .cane-overlay {
+      position:absolute; inset:0;
+      background: linear-gradient(180deg, rgba(244,247,241,0.92) 0%, rgba(244,247,241,0.72) 55%, rgba(234,179,8,0.14) 100%);
     }
-    .pollen {
-      position:absolute; width:8px; height:8px; border-radius:50%;
-      background:radial-gradient(circle, #fde047, #eab308); opacity:0.35;
-      animation: melayang 12s linear infinite;
-    }
-    @keyframes melayang {
-      0% { transform: translateY(105vh) scale(0.6); opacity:0; }
-      30% { opacity:0.45; }
-      100% { transform: translateY(-10vh) translateX(40px) scale(1.2); opacity:0; }
+    @keyframes anginTebu {
+      0% { transform: scale(1.02) translateX(-1.5%) skewX(-0.8deg); }
+      100% { transform: scale(1.08) translateX(1.5%) skewX(0.8deg); }
     }
 
-    /* HEADER & TOMBOL NAVIGASI GELOMBANG TEBU */
-    header { position:sticky; top:0; z-index:2000; background:rgba(244,247,241,.9); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); padding:11px 5%; display:flex; justify-content:space-between; align-items:center; }
+    /* HEADER & TOMBOL NAVIGASI (TENANG SAAT DIAM, BERGERAK SAAT HOVER/TEKAN) */
+    header { position:sticky; top:0; z-index:2000; background:rgba(244,247,241,.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); padding:11px 5%; display:flex; justify-content:space-between; align-items:center; }
     .brand { display:flex; align-items:center; gap:12px; cursor:pointer; }
     .logo { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,var(--dark),var(--gold)); color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; }
     .brand h1 { font-size:17px; color:var(--dark); }
@@ -58,29 +44,32 @@
     .tab {
       position:relative; overflow:hidden; border:1.5px solid transparent; background:transparent;
       padding:8px 17px; border-radius:10px; font-family:'Outfit',sans-serif; font-size:13px;
-      font-weight:700; color:var(--dark); cursor:pointer; transition:color .3s, border-color .3s; z-index:1;
+      font-weight:700; color:var(--dark); cursor:pointer; transition:all .25s ease; z-index:1;
     }
     .tab span { position:relative; z-index:2; }
-    .tab::before, .tab::after {
-      content:""; position:absolute; left:-25%; width:150%; height:180%;
-      border-radius:42%; transition: top .55s cubic-bezier(.25,.8,.25,1); z-index:1;
+
+    /* Gelombang hanya aktif saat kursor diarahkan (hover) ke tab yang belum aktif */
+    .tab:not(.active)::before {
+      content:""; position:absolute; left:-25%; top:120%; width:150%; height:190%;
+      border-radius:42%; background:linear-gradient(135deg, #2e7d32, #eab308);
+      transition: top .45s ease; z-index:1;
     }
-    .tab::before { top:115%; background:rgba(234,179,8,0.45); animation: riak 4s linear infinite; }
-    .tab::after { top:120%; background:linear-gradient(135deg, #1b4d30, #2e7d32); animation: riak 6s linear infinite reverse; }
-    @keyframes riak { 0%{transform:rotate(0deg);} 100%{transform:rotate(360deg);} }
+    .tab:not(.active):hover { color:#fff; border-color:rgba(46,125,50,0.4); }
+    .tab:not(.active):hover::before { top:-22%; animation: riakHover 2.8s linear infinite; }
+    .tab:active { transform: scale(0.95); }
+    @keyframes riakHover { 0%{transform:rotate(0deg);} 100%{transform:rotate(360deg);} }
 
-    .tab:hover { border-color:rgba(46,125,50,0.45); color:#fff; }
-    .tab:hover::before { top:-28%; }
-    .tab:hover::after { top:-18%; }
-
-    .tab.active { border-color:var(--gold); color:#fef08a; box-shadow:0 4px 12px rgba(20,54,34,.22); }
-    .tab.active::before { top:-30%; }
-    .tab.active::after { top:-22%; }
+    /* Tab aktif tampil bersih & tegas tanpa berputar terus-menerus */
+    .tab.active {
+      background: linear-gradient(135deg, var(--dark), var(--mid));
+      border-color: var(--gold); color: #fef08a;
+      box-shadow: 0 4px 12px rgba(20,54,34,.2);
+    }
 
     .view { display:none; position:relative; z-index:1; } .view.active { display:block; }
     .wrap { max-width:1200px; margin:28px auto; padding:0 5%; }
 
-    .hero { background:linear-gradient(125deg,#123320,#1d4d31 60%,#4d5d1a); border-radius:22px; padding:32px; color:#fff; display:grid; grid-template-columns:1fr 1.15fr; gap:32px; align-items:center; box-shadow:0 18px 36px rgba(20,54,34,.18); }
+    .hero { background:linear-gradient(125deg,rgba(18,51,32,.96),rgba(29,77,49,.94) 60%,rgba(77,93,26,.94)); border-radius:22px; padding:32px; color:#fff; display:grid; grid-template-columns:1fr 1.15fr; gap:32px; align-items:center; box-shadow:0 18px 36px rgba(20,54,34,.18); }
     .map-box { background:#0d2416; border:1px solid rgba(254,240,138,.28); border-radius:16px; overflow:hidden; }
     .map-bar { padding:9px 14px; font-size:11px; color:#fde047; background:rgba(0,0,0,.32); display:flex; justify-content:space-between; align-items:center; }
     #minimap { height:310px; width:100%; }
@@ -97,7 +86,7 @@
     .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:28px 0; }
     .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:16px; }
     .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:16px; }
-    .card { background:rgba(255,255,255,.94); backdrop-filter:blur(6px); border:1px solid var(--line); border-radius:16px; padding:22px; box-shadow:0 4px 14px rgba(20,54,34,.04); }
+    .card { background:rgba(255,255,255,.92); backdrop-filter:blur(8px); border:1px solid var(--line); border-radius:16px; padding:22px; box-shadow:0 4px 14px rgba(20,54,34,.05); }
     .kpi { border-top:4px solid var(--green); }
     .kpi.g { border-top-color:var(--gold); }
     .kpi .val { font-size:26px; font-weight:700; color:var(--dark); }
@@ -106,7 +95,7 @@
 
     .kicker { font-size:11.5px; font-weight:700; color:var(--gdark); letter-spacing:1px; text-transform:uppercase; }
     h3 { font-size:24px; color:var(--dark); margin-top:3px; }
-    .goal { display:flex; gap:10px; background:var(--bg); padding:10px 12px; border-radius:10px; margin-top:10px; font-size:13px; line-height:1.5; }
+    .goal { display:flex; gap:10px; background:rgba(244,247,241,.85); padding:10px 12px; border-radius:10px; margin-top:10px; font-size:13px; line-height:1.5; }
     .goal b { background:var(--dark); color:#fde047; min-width:22px; height:22px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:11.5px; }
     .role { padding:13px; border-radius:10px; border-left:4px solid var(--green); background:#f0fdf4; margin-top:10px; }
     .role.y { border-left-color:var(--gold); background:#fefce8; }
@@ -141,7 +130,7 @@
     .leg { background:rgba(255,255,255,.95); padding:10px 12px; border-radius:10px; border:1px solid var(--line); font-size:11.5px; line-height:1.7; }
     .dot { display:inline-block; width:12px; height:12px; margin-right:5px; vertical-align:middle; border-radius:3px; }
 
-    .attr { background:var(--bg); border:1px solid var(--line); border-left:4px solid var(--green); border-radius:10px; padding:14px; }
+    .attr { background:rgba(244,247,241,.85); border:1px solid var(--line); border-left:4px solid var(--green); border-radius:10px; padding:14px; }
     .attr.y { border-left-color:var(--gold); }
     .attr h5 { font-size:13.5px; color:var(--dark); margin-bottom:4px; }
     .attr p { font-size:12.5px; color:var(--sub); line-height:1.5; }
@@ -154,20 +143,10 @@
 </head>
 <body>
 
-<!-- ANIMASI LATAR PERKEBUNAN TEBU TERTIUP ANGIN -->
+<!-- LATAR PERKEBUNAN TEBU REAL + GERAKAN ANGIN LEMBUT -->
 <div class="cane-bg" aria-hidden="true">
-  <span class="pollen" style="left:12%; animation-delay:0s;"></span>
-  <span class="pollen" style="left:34%; animation-delay:4s;"></span>
-  <span class="pollen" style="left:62%; animation-delay:2s;"></span>
-  <span class="pollen" style="left:84%; animation-delay:6s;"></span>
-  <!-- Siluet Rumpun Tebu Belakang (Kuning Keemasan) -->
-  <svg class="cane-sway back" viewBox="0 0 1200 200" preserveAspectRatio="none">
-    <path fill="#eab308" d="M0,200 L0,130 Q60,60 110,135 Q160,40 210,130 Q270,55 320,140 Q380,35 440,130 Q500,65 560,135 Q620,30 680,125 Q740,55 800,135 Q860,40 920,130 Q980,60 1040,135 Q1110,35 1200,125 L1200,200 Z"/>
-  </svg>
-  <!-- Siluet Rumpun Daun Tebu Depan (Hijau Perkebunan) -->
-  <svg class="cane-sway" viewBox="0 0 1200 200" preserveAspectRatio="none">
-    <path fill="#1f5133" d="M0,200 L0,145 Q45,75 85,150 Q130,50 175,145 Q225,70 270,150 Q320,45 370,140 Q420,80 470,150 Q525,50 580,145 Q635,75 690,150 Q745,45 800,140 Q855,70 910,150 Q965,50 1020,145 Q1080,70 1140,145 L1200,120 L1200,200 Z"/>
-  </svg>
+  <div class="cane-photo"></div>
+  <div class="cane-overlay"></div>
 </div>
 
 <header>
