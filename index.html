@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TEBUVISION Jatitujuh — Dashboard WebGIS Fase Pertumbuhan Tebu</title>
+  <title>TEBUVISION Jatitujuh — Sistem Informasi Geospasial Perkebunan Tebu</title>
 
   <!-- Leaflet & Chart.js -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-  <!-- Tipografi Baru: Outfit (Heading), Space Grotesk (Angka/Badge), Inter (Teks) -->
+  <!-- Tipografi: Outfit (Heading), Space Grotesk (Angka/Badge), Inter (Teks) -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 
   <style>
@@ -38,10 +38,10 @@
     h1, h2, h3, h4 { font-family: 'Outfit', sans-serif; }
     .num-font { font-family: 'Space Grotesk', sans-serif; }
 
-    /* ===== NAVBAR (GAYA FLOATING PILL TERANG) ===== */
+    /* ===== NAVBAR ===== */
     header.topbar {
       position: sticky; top: 0; z-index: 2000;
-      background: rgba(247, 249, 245, 0.92);
+      background: rgba(247, 249, 245, 0.94);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border-soft);
       padding: 12px 5%;
@@ -75,7 +75,7 @@
     .page-section { display: none; }
     .page-section.active { display: block; }
 
-    /* ===== HERO ASIMETRIS (PETA DI KIRI, NARASI DI KANAN) ===== */
+    /* ===== HERO ASIMETRIS ===== */
     .hero-wrapper {
       max-width: 1240px; margin: 28px auto 0; padding: 0 5%;
     }
@@ -154,7 +154,7 @@
     }
     .section-head h3 { font-size: 26px; font-weight: 800; color: var(--cane-dark); }
 
-    /* 4 Kartu KPI dengan Aksen Garis Atas Hijau-Kuning */
+    /* 4 Kartu KPI */
     .kpi-bento { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 28px; }
     .kpi-box {
       background: var(--card-white); border: 1px solid var(--border-soft); border-radius: 16px;
@@ -166,7 +166,7 @@
     .kpi-box .lbl { font-size: 13px; font-weight: 700; color: var(--text-main); margin: 4px 0; }
     .kpi-box .desc { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
 
-    /* Grid 2 Kolom: Tujuan WebGIS & Manfaat ke User (Dari Laporan) */
+    /* Grid 2 Kolom: Tujuan WebGIS & Manfaat ke User */
     .purpose-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; }
     .info-card {
       background: var(--card-white); border: 1px solid var(--border-soft);
@@ -253,15 +253,28 @@
     }
     .swatch { display: inline-block; width: 13px; height: 13px; margin-right: 6px; vertical-align: middle; border-radius: 3px; }
 
-    /* ===== HALAMAN 3: DOKUMENTASI LAPORAN & METODOLOGI ===== */
-    .method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 28px; }
-    .method-card {
+    /* ===== HALAMAN 3: PANDUAN & INDIKATOR SPASIAL ===== */
+    .guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 32px; }
+    .guide-card {
       background: #fff; border: 1px solid var(--border-soft); border-radius: 16px; padding: 22px;
+      box-shadow: 0 4px 12px rgba(20, 54, 34, 0.03);
     }
-    .formula-box {
-      background: #143622; color: #fde047; font-family: 'Space Grotesk', sans-serif;
-      padding: 8px 12px; border-radius: 8px; font-size: 12.5px; margin: 10px 0;
+    .step-badge {
+      display: inline-block; background: var(--gold-soft); color: var(--gold-dark);
+      font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 11.5px;
+      padding: 4px 10px; border-radius: 6px; margin-bottom: 10px;
     }
+    .guide-card h4 { font-size: 16px; color: var(--cane-dark); margin-bottom: 8px; }
+    .guide-card p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+    .attr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .attr-item {
+      background: var(--cream-bg); border: 1px solid var(--border-soft); border-radius: 12px;
+      padding: 16px; border-left: 4px solid var(--cane-bright);
+    }
+    .attr-item.gold-left { border-left-color: var(--gold-amber); }
+    .attr-item h5 { font-size: 14px; font-weight: 700; color: var(--cane-dark); margin-bottom: 4px; }
+    .attr-item p { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
 
     footer {
       background: var(--cane-dark); color: #bbf7d0; padding: 36px 5%; margin-top: 56px;
@@ -271,7 +284,7 @@
     footer a { color: #d1fae5; text-decoration: none; display: block; margin-bottom: 6px; cursor: pointer; }
 
     @media (max-width: 920px) {
-      .hero-box, .purpose-grid, .comp-wrapper, .method-grid, footer { grid-template-columns: 1fr; }
+      .hero-box, .purpose-grid, .comp-wrapper, .guide-grid, .attr-grid, footer { grid-template-columns: 1fr; }
       .kpi-bento { grid-template-columns: 1fr 1fr; }
       .map-layout { flex-direction: column; height: auto; }
       .filter-panel { width: 100%; }
@@ -287,17 +300,17 @@
       <div class="logo-badge">🌿</div>
       <div class="logo-title">
         <h1>TEBUVISION</h1>
-        <span>KEC. JATITUJUH • CAPSTONE GEODESI ITENAS</span>
+        <span>KEC. JATITUJUH • GEODESI ITENAS</span>
       </div>
     </div>
     <nav class="nav-pills">
       <button class="nav-pill active" id="btn-beranda" onclick="bukaHalaman('beranda')">Beranda &amp; Tujuan</button>
       <button class="nav-pill" id="btn-peta" onclick="bukaHalaman('peta')">Peta Interaktif</button>
-      <button class="nav-pill" id="btn-laporan" onclick="bukaHalaman('laporan')">Metodologi &amp; Tim</button>
+      <button class="nav-pill" id="btn-panduan" onclick="bukaHalaman('panduan')">Panduan &amp; Indikator</button>
     </nav>
   </header>
 
-  <!-- ==================== VIEW 1: BERANDA & INFORMASI LAPORAN ==================== -->
+  <!-- ==================== VIEW 1: BERANDA & TUJUAN ==================== -->
   <section id="view-beranda" class="page-section active">
     <div class="hero-wrapper">
       <div class="hero-box">
@@ -316,11 +329,11 @@
 
         <!-- Kanan: Judul, Latar Belakang & Spesifikasi -->
         <div class="hero-content">
-          <div class="hero-tag">GDB-405 TEKNOLOGI GEOSPASIAL INDUSTRI</div>
+          <div class="hero-tag">SISTEM INFORMASI GEOSPASIAL PERKEBUNAN TEBU</div>
           <h2>Dashboard WebGIS <em>Lahan Tebu &amp; Fase Pertumbuhannya</em></h2>
           <div class="hero-meta">📍 Kecamatan Jatitujuh, Kabupaten Majalengka • Wilayah Kerja PT PG Rajawali II</div>
           <p class="hero-lead">
-            Platform pemantauan spasial interaktif untuk mengatasi keterbatasan survei lapangan konvensional pada siklus budidaya tebu (11–14 bulan). Mengintegrasikan citra multispektral <b>Sentinel-2 Level 2A</b>, klasifikasi <b>Random Forest</b>, dan analisis batas petak kebun secara terpadu.
+            Platform pemantauan spasial interaktif untuk memetakan sebaran lahan tebu dan memantau dinamika pertumbuhan tanaman sepanjang siklus tanam (11–14 bulan). Mengintegrasikan citra multispektral <b>Sentinel-2</b>, pemodelan indeks vegetasi, dan batas administrasi petak kebun secara terpadu.
           </p>
           <div class="hero-cta-row">
             <button class="btn-gold" onclick="bukaHalaman('peta')">Eksplorasi Peta Interaktif →</button>
@@ -332,8 +345,8 @@
               <strong>74,34 km² (15 Desa)</strong>
             </div>
             <div class="spec-item">
-              <span>Citra &amp; Metode</span>
-              <strong>Sentinel-2 • Random Forest</strong>
+              <span>Sumber Citra</span>
+              <strong>Sentinel-2 Multispektral</strong>
             </div>
             <div class="spec-item">
               <span>Unit Poligon Petak</span>
@@ -369,70 +382,70 @@
         </div>
       </div>
 
-      <!-- Tujuan WebGIS & Manfaat bagi Pengguna (Diambil dari Bab I Laporan) -->
+      <!-- Tujuan WebGIS & Manfaat bagi Pengguna -->
       <div class="section-head" id="sec-tujuan" style="margin-top: 40px;">
-        <div class="kicker">URGENSI &amp; KEGUNAAN SISTEM</div>
+        <div class="kicker">FUNGSI &amp; KEGUNAAN SISTEM</div>
         <h3>Tujuan Pengembangan &amp; Manfaat bagi Pengguna</h3>
       </div>
 
       <div class="purpose-grid">
-        <!-- Kolom Kiri: 5 Tujuan Pengembangan (Bab 1.4 Laporan) -->
+        <!-- Kolom Kiri: 5 Tujuan Sistem -->
         <div class="info-card">
-          <h4>🎯 Tujuan Pengembangan WebGIS</h4>
+          <h4>🎯 Tujuan Sistem Pemantauan</h4>
           <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px; line-height:1.6;">
-            Berdasarkan Laporan Kemajuan Capstone Design, sistem ini dibangun untuk menjawab lima sasaran utama pengelolaan informasi spasial tebu di Jatitujuh:
+            Platform WebGIS ini dirancang untuk menjawab lima kebutuhan utama pengelolaan informasi spasial perkebunan tebu di wilayah Kecamatan Jatitujuh:
           </p>
           <ul class="goal-list">
             <li>
               <span class="goal-num">1</span>
-              <span><b>Pemetaan Sebaran Lahan:</b> Menyajikan informasi sebaran spasial lahan tebu dan non-tebu di Kecamatan Jatitujuh secara akurat.</span>
+              <span><b>Pemetaan Sebaran Lahan:</b> Menyajikan informasi spasial persebaran lahan tebu aktif dan lahan non-tebu (bera) di Kecamatan Jatitujuh secara akurat.</span>
             </li>
             <li>
               <span class="goal-num">2</span>
-              <span><b>Identifikasi Fase Pertumbuhan:</b> Mengklasifikasikan 4 fase utama tanaman tebu berdasarkan kondisi vegetasi citra satelit Sentinel-2.</span>
+              <span><b>Identifikasi Fase Pertumbuhan:</b> Mengklasifikasikan empat fase utama pertumbuhan tanaman tebu berdasarkan kondisi kerapatan vegetasi citra satelit.</span>
             </li>
             <li>
               <span class="goal-num">3</span>
-              <span><b>Visualisasi Peta Digital Interaktif:</b> Menampilkan batas setiap petak kebun lengkap dengan atribut umur, keprasan, produktivitas, dan NDVI.</span>
+              <span><b>Visualisasi Peta Digital Interaktif:</b> Menampilkan batas setiap petak kebun lengkap dengan informasi umur tanam, keprasan, estimasi produktivitas, dan indeks NDVI.</span>
             </li>
             <li>
               <span class="goal-num">4</span>
-              <span><b>Kemudahan Akses Informasi:</b> Menyediakan antarmuka dashboard yang intuitif sehingga informasi spasial mudah dipahami tanpa perangkat lunak GIS rumit.</span>
+              <span><b>Kemudahan Akses Informasi:</b> Menyediakan antarmuka berbasis web yang intuitif sehingga data spasial mudah diakses oleh mitra lapangan tanpa perangkat lunak GIS khusus.</span>
             </li>
             <li>
               <span class="goal-num">5</span>
-              <span><b>Bahan Evaluasi &amp; Pemantauan:</b> Mendukung perencanaan jadwal panen (fase kemasakan) serta respons dini terhadap penurunan kondisi tanaman.</span>
+              <span><b>Dukungan Perencanaan &amp; Evaluasi:</b> Membantu penjadwalan tebang-angkut pada petak siap panen (fase kemasakan) serta pemantauan dini kesehatan tanaman.</span>
             </li>
           </ul>
         </div>
 
-        <!-- Kolom Kanan: Manfaat untuk User & Stakeholder (Bab 1.1 & 1.3 Laporan) -->
+        <!-- Kolom Kanan: Manfaat untuk User & Stakeholder -->
         <div class="info-card">
           <h4>👥 Manfaat bagi Pengguna &amp; Stakeholder</h4>
           <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px; line-height:1.6;">
-            Integrasi data penginderaan jauh dan batas petak memberikan nilai guna langsung bagi berbagai pihak terkait:
+            Integrasi data penginderaan jauh dan batas petak memberikan nilai guna langsung bagi berbagai pemangku kepentingan terkait:
           </p>
 
           <div class="user-role-item green-accent">
             <h5>1. Pengelola Perkebunan (PT PG Rajawali II Unit Jatitujuh)</h5>
-            <p>Memantau kondisi pertumbuhan tanaman pada area perkebunan yang luas secara efisien tanpa terkendala survei lapangan manual, membantu menyusun jadwal tebang-angkut pada petak Fase 4 (Kemasakan), serta mendeteksi dini petak dengan kerapatan vegetasi rendah.</p>
+            <p>Memantau kondisi pertumbuhan tanaman pada area perkebunan yang luas secara efisien tanpa terkendala survei lapangan manual, membantu menyusun jadwal panen pada petak Fase 4 (Kemasakan), serta mendeteksi dini petak dengan kerapatan vegetasi rendah.</p>
           </div>
 
           <div class="user-role-item">
-            <h5>2. Mahasiswa &amp; Akademisi (Teknik Geodesi Itenas)</h5>
-            <p>Berperan sebagai pengguna penguji dan peneliti untuk mengevaluasi kejelasan kartografi WebGIS, menguji akurasi kombinasi indeks vegetasi (NDVI, NDRE, CIRE) dalam mengatasi kejenuhan kanopi tebu, serta menganalisis dinamika fenologi tanaman.</p>
+            <h5>2. Penyuluh Pertanian (PPL) &amp; Petani Mitra</h5>
+            <p>Memudahkan identifikasi blok petak berdasarkan kelurahan/desa untuk memantau pertumbuhan tanaman muda (Fase 2–3), mengevaluasi kebutuhan pemeliharaan irigasi/pemupukan, serta memetakan lahan bera yang siap diolah.</p>
           </div>
 
           <div class="user-role-item green-accent">
-            <h5>3. Penyuluh Pertanian &amp; Pemerintah Kecamatan</h5>
-            <p>Memperoleh rekapitulasi luas tanam tebu versus lahan bera per desa (dalam format tabel interaktif dan unduhan CSV) sebagai dasar pendataan potensi produksi gula daerah.</p>
+            <h5>3. Pemerintah Kecamatan &amp; Kalangan Akademisi</h5>
+            <p>Menyediakan rekapitulasi spasial luas tanam tebu versus non-tebu per desa (lengkap dengan fitur unduh laporan CSV) sebagai dasar pendataan potensi produksi gula daerah dan kajian geospasial pertanian.</p>
           </div>
         </div>
       </div>
 
       <!-- Komposisi Luas Dataset Asli -->
       <div class="section-head" style="margin-top: 44px;">
-        <div class="kicker">HASIL KLASIFIKASI SPASIAL</div>
+        <div class="kicker">RINGKASAN DATA SPASIAL</div>
         <h3>Distribusi Luas Lahan Tebu vs Non-Tebu</h3>
       </div>
 
@@ -514,59 +527,74 @@
     </div>
   </section>
 
-  <!-- ==================== VIEW 3: METODOLOGI & PROFIL TIM ==================== -->
-  <section id="view-laporan" class="page-section">
+  <!-- ==================== VIEW 3: PANDUAN PENGGUNAAN & 9 INDIKATOR ==================== -->
+  <section id="view-panduan" class="page-section">
     <div class="section-wrap">
       <div class="section-head">
-        <div class="kicker">BAB II &amp; BAB III LAPORAN CAPSTONE</div>
-        <h3>Metode Penginderaan Jauh &amp; Indeks Vegetasi</h3>
+        <div class="kicker">CARA PENGGUNAAN &amp; FITUR DATA</div>
+        <h3>Panduan Eksplorasi Dashboard WebGIS</h3>
       </div>
 
-      <div class="method-grid">
-        <div class="method-card">
-          <h4>1. Indeks NDVI</h4>
-          <div class="formula-box">NDVI = (NIR - Red) / (NIR + Red)</div>
-          <p style="font-size:13px; color:var(--text-muted); line-height:1.6;">
-            Digunakan untuk mengukur tingkat kehijauan dan kerapatan kanopi vegetasi tebu pada setiap petak lahan dari citra Sentinel-2 Level 2A.
-          </p>
+      <div class="guide-grid">
+        <div class="guide-card">
+          <span class="step-badge">LANGKAH 1 • FILTER WILAYAH</span>
+          <h4>Pilih Blok Desa &amp; Fase Tanam</h4>
+          <p>Buka menu <b>Peta Interaktif</b>, lalu gunakan panel kiri untuk menyaring petak berdasarkan 15 desa di Kecamatan Jatitujuh, status lahan tebu vs bera, maupun tingkat kehijauan tajuk (NDVI). Peta akan otomatis memperbesar area terpilih.</p>
         </div>
-        <div class="method-card">
-          <h4>2. Indeks NDRE</h4>
-          <div class="formula-box">NDRE = (NIR - RedEdge) / (NIR + RedEdge)</div>
-          <p style="font-size:13px; color:var(--text-muted); line-height:1.6;">
-            Memanfaatkan kanal <i>Red Edge</i> untuk mengatasi kejenuhan spektral saat kanopi tanaman tebu tumbuh sangat lebat pada fase pemanjangan batang.
-          </p>
+        <div class="guide-card">
+          <span class="step-badge">LANGKAH 2 • INSPEKSI PETAK</span>
+          <h4>Klik Poligon untuk Detail Kebun</h4>
+          <p>Arahkan kursor dan klik langsung pada salah satu poligon petak berwarna di peta untuk memunculkan jendela informasi yang berisi 9 indikator agronomi, estimasi produktivitas, dan rekomendasi pengelolaan petak tersebut.</p>
         </div>
-        <div class="method-card">
-          <h4>3. Indeks CIRE</h4>
-          <div class="formula-box">CIRE = (NIR / RedEdge) - 1</div>
-          <p style="font-size:13px; color:var(--text-muted); line-height:1.6;">
-            <i>Chlorophyll Index Red Edge</i> digunakan untuk memperkirakan kandungan klorofil daun guna membedakan fase pertumbuhan dan kemasakan tebu.
-          </p>
+        <div class="guide-card">
+          <span class="step-badge">LANGKAH 3 • EKSPOR DATA</span>
+          <h4>Ganti Basemap &amp; Unduh Rekap CSV</h4>
+          <p>Gunakan tombol kontrol layer di pojok kanan atas peta untuk beralih antara tampilan <b>Citra Satelit</b> resolusi tinggi dan <b>Peta Jalan</b>, serta gunakan tombol <b>Unduh Rekap Hasil Query (CSV)</b> untuk menyimpan tabel luas ke Excel.</p>
         </div>
       </div>
 
-      <div class="info-card" style="margin-top: 24px;">
-        <h4>🎓 Tim Penyusun — Kelompok 5 (Teknik Geodesi Itenas)</h4>
-        <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
-          Mata Kuliah: <b>GDB-405 Teknologi Geospasial Industri</b> • Dosen Pembimbing: <b>Dr. Dewi Kania Sari, Ir., M.T.</b>
+      <div class="info-card">
+        <h4>📋 Keterangan 9 Indikator Spasial Petak</h4>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px; line-height:1.6;">
+          Setiap poligon petak di dalam peta menyimpan sembilan informasi terpadu yang menggabungkan hasil analisis penginderaan jauh (indeks vegetasi NDVI, NDRE, dan CIRE) dengan data administrasi kebun:
         </p>
-        <div class="kpi-bento" style="margin-bottom:0;">
-          <div class="kpi-box">
-            <div class="lbl">Saiful Lutfi Ibrohim</div>
-            <div class="desc num-font">232023001 • Koordinasi, Data Citra &amp; Metodologi</div>
+
+        <div class="attr-grid">
+          <div class="attr-item">
+            <h5>1. ID Petak</h5>
+            <p>Kode identifikasi unik (contoh: <code>P-0001</code>) untuk memudahkan pelacakan dan pencatatan setiap unit poligon kebun di lapangan.</p>
           </div>
-          <div class="kpi-box gold-top">
-            <div class="lbl">Evrillia Aurora Bilqis</div>
-            <div class="desc num-font">232023016 • Pengolahan GEE-QGIS &amp; WebGIS</div>
+          <div class="attr-item gold-left">
+            <h5>2. Nama / Blok Petak</h5>
+            <p>Menunjukkan lokasi administratif kelurahan atau desa tempat petak berada di wilayah Kecamatan Jatitujuh (total 15 desa).</p>
           </div>
-          <div class="kpi-box">
-            <div class="lbl">Putri Nada Rizky</div>
-            <div class="desc num-font">232023034 • Analisis Spasial Petak &amp; QC</div>
+          <div class="attr-item">
+            <h5>3. Luas Petak (Hektare)</h5>
+            <p>Luas bersih masing-masing poligon petak yang dihitung secara presisi dari geometri spasial dalam satuan hektare (ha).</p>
           </div>
-          <div class="kpi-box gold-top">
-            <div class="lbl">Muhammad Kajanapria</div>
-            <div class="desc num-font">232023035 • Koordinasi Mitra &amp; Evaluasi</div>
+          <div class="attr-item gold-left">
+            <h5>4. Fase Pertumbuhan Tanam</h5>
+            <p>Klasifikasi 4 tahap pertumbuhan: <b>Bera (Non-Tebu)</b>, <b>Pertunasan</b>, <b>Pemanjangan Batang</b>, dan <b>Kemasakan (Siap Panen)</b>.</p>
+          </div>
+          <div class="attr-item">
+            <h5>5. Estimasi Umur Tanaman</h5>
+            <p>Perkiraan umur tanaman tebu dalam satuan bulan berdasarkan data Masa Tanam (MT) kebun dan karakteristik fase pertumbuhannya.</p>
+          </div>
+          <div class="attr-item gold-left">
+            <h5>6. Status Keprasan (PC / RC)</h5>
+            <p>Informasi siklus tanaman apakah merupakan tanaman baru (<i>Plant Cane</i> / PC) atau tanaman keprasan (<i>Ratoon Cane</i> / RC-1, RC-2, RC-3+).</p>
+          </div>
+          <div class="attr-item">
+            <h5>7. Estimasi Produktivitas (Ton/ha)</h5>
+            <p>Perkiraan potensi hasil panen tebu per hektare yang diintegrasikan dari data taksasi kebun dan kondisi pertumbuhan tanaman.</p>
+          </div>
+          <div class="attr-item gold-left">
+            <h5>8. Nilai Indeks NDVI</h5>
+            <p>Skor tingkat kehijauan dan kerapatan kanopi vegetasi hasil ekstraksi citra Sentinel-2 (rentang 0,00–1,00; semakin tinggi berarti kanopi semakin rimbun dan sehat).</p>
+          </div>
+          <div class="attr-item">
+            <h5>9. Status &amp; Rekomendasi Tata Kelola</h5>
+            <p>Kesimpulan kondisi petak secara otomatis, seperti <i>Siap Panen Optimal</i>, <i>Pertumbuhan Vegetatif Sehat</i>, <i>Perlu Pemeliharaan</i>, atau <i>Lahan Bera Siap Olah</i>.</p>
           </div>
         </div>
       </div>
@@ -580,20 +608,20 @@
       <p style="line-height:1.6; margin-top:6px;">
         Sistem Informasi Geospasial Pemantauan Lahan Tebu dan Fase Pertumbuhan di Kecamatan Jatitujuh, Kabupaten Majalengka.
       </p>
-      <p style="margin-top:10px; font-size:12px; color:#fde047;">Program Studi Teknik Geodesi — Institut Teknologi Nasional Bandung (2026/2027)</p>
+      <p style="margin-top:10px; font-size:12px; color:#fde047;">Program Studi Teknik Geodesi — Institut Teknologi Nasional Bandung</p>
     </div>
     <div>
-      <h5>Menu Dashboard</h5>
+      <h5>Menu Navigasi</h5>
       <a onclick="bukaHalaman('beranda')">Beranda &amp; Tujuan</a>
       <a onclick="bukaHalaman('peta')">Peta Interaktif</a>
-      <a onclick="bukaHalaman('laporan')">Metodologi &amp; Tim</a>
+      <a onclick="bukaHalaman('panduan')">Panduan &amp; Indikator</a>
     </div>
     <div>
-      <h5>Teknologi Terintegrasi</h5>
+      <h5>Sumber Data &amp; Teknologi</h5>
       <p style="line-height:1.6;">
-        • Google Earth Engine (Sentinel-2 &amp; Random Forest)<br>
-        • QGIS (Administrasi Desa &amp; Atribut Kebun)<br>
-        • Leaflet.js &amp; GitHub Pages
+        • Citra Satelit Sentinel-2 Multispektral<br>
+        • Peta Batas Administrasi Desa (15 Desa)<br>
+        • Data Taksasi &amp; Masa Tanam Kebun
       </p>
     </div>
   </footer>
