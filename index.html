@@ -281,7 +281,7 @@
     <h3>Panduan Eksplorasi Dashboard WebGIS</h3>
     <div class="grid3">
       <div class="card"><div class="tag" style="color:#a16207;background:#fef9c3;">LANGKAH 1 • FILTER WILAYAH</div><h4>Pilih Blok Desa &amp; Fase Tanam</h4><p style="font-size:13px;color:var(--sub);line-height:1.6;">Buka menu <b>Peta Interaktif</b>, gunakan panel kiri untuk menyaring petak berdasarkan 15 desa di Jatitujuh, status lahan tebu vs bera, atau indeks kehijauan (NDVI).</p></div>
-      <div class="card"><div class="tag" style="color:#a16207;background:#fef9c3;">LANGKAH 2 • INSPEKSI PETAK</div><h4>Klik Poligon &amp; Titik Fasilitas</h4><p style="font-size:13px;color:var(--sub);line-height:1.6;">Klik langsung pada poligon petak untuk melihat 9 indikator agronomi, atau klik ikon bulat hijau-emas untuk melihat lokasi Pabrik Gula, BPP, dan pos logistik kebun.</p></div>
+      <div class="card"><div class="tag" style="color:#a16207;background:#fef9c3;">LANGKAH 2 • INSPEKSI PETAK</div><h4>Klik Poligon &amp; Titik Fasilitas</h4><p style="font-size:13px;color:var(--sub);line-height:1.6;">Klik langsung pada poligon petak untuk melihat 9 indikator agronomi, atau klik ikon bulat hijau-emas untuk melihat lokasi Pabrik Gula dan BPP Kec. Jatitujuh.</p></div>
       <div class="card"><div class="tag" style="color:#a16207;background:#fef9c3;">LANGKAH 3 • EKSPOR DATA</div><h4>Ganti Basemap &amp; Unduh Rekap CSV</h4><p style="font-size:13px;color:var(--sub);line-height:1.6;">Gunakan kontrol layer di pojok kanan atas peta untuk beralih antara <b>Citra Satelit</b> dan <b>Peta Jalan</b>, serta klik <b>Unduh Rekap (CSV)</b> untuk membuka tabel di Excel.</p></div>
     </div>
 
@@ -306,7 +306,7 @@
 <footer>
   <div><h5>🌿 TEBUVISION JATITUJUH</h5><p style="line-height:1.6;">Sistem Informasi Geospasial Pemantauan Lahan Tebu dan Fase Pertumbuhan di Kecamatan Jatitujuh, Kabupaten Majalengka.</p><p style="margin-top:8px;color:#fde047;">Teknik Geodesi — Institut Teknologi Nasional Bandung</p></div>
   <div><h5>Menu</h5><a onclick="go('beranda')">Beranda &amp; Tujuan</a><a onclick="go('peta')">Peta Interaktif</a><a onclick="go('panduan')">Panduan &amp; Indikator</a></div>
-  <div><h5>Data &amp; Teknologi</h5><p style="line-height:1.6;">• Citra Sentinel-2 Multispektral<br>• Batas Administrasi 15 Desa<br>• Titik Fasilitas &amp; Logistik Perkebunan</p></div>
+  <div><h5>Data &amp; Teknologi</h5><p style="line-height:1.6;">• Citra Sentinel-2 Multispektral<br>• Batas Administrasi 15 Desa<br>• Lokasi Pabrik Gula &amp; BPP Jatitujuh</p></div>
 </footer>
 
 <script>
@@ -331,20 +331,35 @@
     return { c:'SEHAT', t:'Pertumbuhan Vegetatif Sehat', w:'#4ade80' };
   }
 
-  const mmap = L.map('minimap', { attributionControl:false }).setView([-6.67, 108.28], 11);
+  // Filter khusus untuk membuang Point maupun MultiPoint bawaan GeoJSON
+  const hanyaPoligon = f => f.geometry && (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon');
+
+  const mmap = L.map('minimap', { attributionControl:false }).setView([-6.64, 108.23], 11);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mmap);
 
-  const fmap = L.map('fullmap').setView([-6.67, 108.28], 12);
+  const fmap = L.map('fullmap').setView([-6.64, 108.23], 12);
   const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}').addTo(fmap);
   const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');
   const lctrl = L.control.layers({ 'Citra Satelit': sat, 'Peta Jalan': osm }, {}, { position:'topright' }).addTo(fmap);
 
-  // 4 TITIK FASILITAS & LOGISTIK PERKEBUNAN TEBU JATITUJUH
+  // KOORDINAT RIIL TERVERIFIKASI DI KECAMATAN JATITUJUH
   const fasilitasKebun = [
-    { nama:'Pabrik Gula (PG) Jatitujuh — PT PG Rajawali II', ico:'🏭', desa:'Sumber Kulon / Jatitujuh', lat:-6.6435, lng:108.2735, peran:'Pusat pengolahan dan penggilingan utama hasil panen tebu dari seluruh blok kebun.' },
-    { nama:'Pos Timbangan & Stasiun Angkut (TMA) Tengah', ico:'⚖️', desa:'Jatitengah', lat:-6.6680, lng:108.2680, peran:'Titik pengumpulan, pencatatan tonase, dan muat angkut tebu siap panen (Fase 4).' },
-    { nama:'Balai Penyuluhan Pertanian (BPP) Kec. Jatitujuh', ico:'🏛️', desa:'Jatitujuh', lat:-6.6585, lng:108.2545, peran:'Pusat koordinasi penyuluh lapangan, pendampingan petani mitra, dan distribusi sarana tanam.' },
-    { nama:'Saluran Induk Irigasi Perkebunan', ico:'💧', desa:'Pilangsari', lat:-6.6820, lng:108.2510, peran:'Akses jaringan pengairan utama untuk mendukung fase pertunasan dan pemanjangan batang.' }
+    {
+      nama: 'Pabrik Gula (PG) Jatitujuh — PT PG Rajawali II',
+      ico: '🏭',
+      desa: 'Desa Sumber, Kec. Jatitujuh',
+      lat: -6.5947,
+      lng: 108.2383,
+      peran: 'Pusat pengolahan dan penggilingan utama hasil panen tebu wilayah kerja Jatitujuh.'
+    },
+    {
+      nama: 'Pusat Kecamatan & Balai Penyuluhan Pertanian (BPP) Jatitujuh',
+      ico: '🏛️',
+      desa: 'Desa Jatitujuh, Kec. Jatitujuh',
+      lat: -6.6475,
+      lng: 108.2225,
+      peran: 'Pusat koordinasi penyuluh lapangan, pendampingan petani mitra, dan administrasi wilayah.'
+    }
   ];
 
   const poiGroup = L.layerGroup().addTo(fmap);
@@ -354,18 +369,18 @@
       .bindTooltip(item.nama, { direction:'top', offset:[0,-12] })
       .bindPopup(`<table class="ptbl">
         <tr><th colspan="2">${item.ico} ${item.nama}</th></tr>
-        <tr><td>Lokasi Desa</td><td>${item.desa}</td></tr>
+        <tr><td>Lokasi</td><td>${item.desa}</td></tr>
         <tr><td>Koordinat</td><td>${Math.abs(item.lat).toFixed(4)}°LS, ${item.lng.toFixed(4)}°BT</td></tr>
         <tr><td colspan="2" style="text-align:left;color:#e2e8f0;font-weight:400;padding-top:7px;">${item.peran}</td></tr>
       </table>`)
       .addTo(poiGroup);
   });
-  lctrl.addOverlay(poiGroup, 'Fasilitas & Titik Penting Kebun');
+  lctrl.addOverlay(poiGroup, 'Fasilitas Utama (PG & BPP)');
 
   const leg = L.control({ position:'bottomright' });
   leg.onAdd = () => {
     const d = L.DomUtil.create('div', 'leg');
-    d.innerHTML = '<b>Legenda Peta</b><br><span class="dot" style="background:#14532d"></span>Fase 4: Kemasakan<br><span class="dot" style="background:#22c55e"></span>Fase 3: Pemanjangan<br><span class="dot" style="background:#a3e635"></span>Fase 2: Pertunasan<br><span class="dot" style="background:#d97706"></span>Fase 1: Bera (Non-Tebu)<br><span class="dot" style="border:1.5px dashed #eab308"></span>Batas Desa<br><span class="poi-dot"></span>Fasilitas &amp; Pos Kebun';
+    d.innerHTML = '<b>Legenda Peta</b><br><span class="dot" style="background:#14532d"></span>Fase 4: Kemasakan<br><span class="dot" style="background:#22c55e"></span>Fase 3: Pemanjangan<br><span class="dot" style="background:#a3e635"></span>Fase 2: Pertunasan<br><span class="dot" style="background:#d97706"></span>Fase 1: Bera (Non-Tebu)<br><span class="dot" style="border:1.5px dashed #eab308"></span>Batas Desa<br><span class="poi-dot"></span>PG Jatitujuh &amp; BPP';
     return d;
   };
   leg.addTo(fmap);
@@ -375,7 +390,8 @@
   fetch('btas_ds_jatitujuh.geojson').then(r => r.ok ? r.json() : null).then(g => {
     if (!g) return;
     dLayer = L.geoJSON(g, {
-      filter: f => f.geometry && f.geometry.type !== 'Point',
+      filter: hanyaPoligon,
+      pointToLayer: () => null,
       style:{ color:'#eab308', weight:2, dashArray:'5,5', fillOpacity:0.02 },
       onEachFeature:(f,l)=>{ if(f.properties.NAMOBJ) l.bindTooltip('Desa '+f.properties.NAMOBJ,{direction:'center'}); }
     }).addTo(fmap);
@@ -384,8 +400,11 @@
 
   fetch('petak_tebu_jatitujuh.geojson').then(r => r.json()).then(data => {
     raw = data;
-    const polyOnly = data.features.filter(f => f.geometry && f.geometry.type !== 'Point');
-    const mg = L.geoJSON({ type:'FeatureCollection', features:polyOnly }, { style: f => ({ fillColor: CLR[Number(f.properties.Kelas)]||'#888', color:'none', fillOpacity:0.88 }) }).addTo(mmap);
+    const polyOnly = data.features.filter(hanyaPoligon);
+    const mg = L.geoJSON({ type:'FeatureCollection', features:polyOnly }, {
+      pointToLayer: () => null,
+      style: f => ({ fillColor: CLR[Number(f.properties.Kelas)]||'#888', color:'none', fillOpacity:0.88 })
+    }).addTo(mmap);
     mmap.fitBounds(mg.getBounds());
 
     const ds = new Set();
@@ -421,7 +440,7 @@
     if (!raw) return;
     const dV = document.getElementById('s-desa').value, fV = document.getElementById('s-fase').value, nV = document.getElementById('s-ndvi').value;
     const res = raw.features.filter(f => {
-      if (!f.geometry || f.geometry.type === 'Point') return false;
+      if (!hanyaPoligon(f)) return false;
       const p = f.properties, st = statusVeg(p);
       return (dV==='ALL'||p.NAMOBJ===dV) && (fV==='ALL'||(fV==='TEBU'&&Number(p.Kelas)>=2)||String(p.Kelas)===fV) && (nV==='ALL'||st.c===nV);
     });
@@ -430,6 +449,7 @@
     res.forEach(f => { const k = Number(f.properties.Kelas)||1; s[k] += Number(f.properties.Luas_ha)||0; if(statusVeg(f.properties).c==='PERLU_RAWAT') rawat++; });
 
     tLayer = L.geoJSON({ type:'FeatureCollection', features:res }, {
+      pointToLayer: () => null,
       style: f => ({ fillColor: CLR[Number(f.properties.Kelas)]||'#888', color:'#143622', weight:0.5, fillOpacity:0.86 }),
       onEachFeature: (f, l) => {
         const p = f.properties, st = statusVeg(p);
