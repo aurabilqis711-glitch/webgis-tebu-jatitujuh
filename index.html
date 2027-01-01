@@ -171,15 +171,15 @@
         <div class="tag">SISTEM INFORMASI GEOSPASIAL PERKEBUNAN TEBU</div>
         <h2>Dashboard WebGIS <em>Lahan Tebu &amp; Fase Pertumbuhannya</em></h2>
         <div style="font-size:13px;color:#bbf7d0;">📍 Kecamatan Jatitujuh, Kabupaten Majalengka • Wilayah Kerja PT PG Rajawali II</div>
-        <p>Platform pemantauan spasial interaktif untuk memetakan sebaran lahan tebu dan memantau dinamika pertumbuhan tanaman sepanjang siklus tanam (11–14 bulan) menggunakan citra multispektral <b>Sentinel-2</b> dan batas petak kebun terpadu.</p>
+        <p>Platform pemantauan spasial interaktif untuk mendukung operasional <b>PT PG Rajawali II Unit Jatitujuh</b> dalam memetakan sebaran lahan tebu dan dinamika pertumbuhan tanaman sepanjang siklus tanam (11–14 bulan) menggunakan citra tunggal <b>Sentinel-2 (21 Juli 2025)</b>.</p>
         <div class="btns">
           <button class="btn-gold" onclick="go('peta')">Eksplorasi Peta Interaktif →</button>
           <button class="btn-line" onclick="document.getElementById('tujuan').scrollIntoView({behavior:'smooth'})">Tujuan &amp; Manfaat</button>
         </div>
         <div class="specs">
           <div><span>Wilayah Studi</span><strong>74,34 km² (15 Desa)</strong></div>
-          <div><span>Sumber Citra</span><strong>Sentinel-2 Multispektral</strong></div>
-          <div><span>Unit Analisis</span><strong id="h-cnt">Memuat...</strong></div>
+          <div><span>Sumber Citra</span><strong>Sentinel-2 (21 Juli 2025)</strong></div>
+          <div><span>Pembaruan Data</span><strong>Rekomendasi: Bulanan</strong></div>
         </div>
       </div>
     </div>
@@ -193,29 +193,29 @@
 
     <div id="tujuan" style="margin-top:36px;">
       <div class="kicker">FUNGSI &amp; KEGUNAAN SISTEM</div>
-      <h3>Tujuan Pengembangan &amp; Manfaat bagi Pengguna</h3>
+      <h3>Tujuan Pengembangan &amp; Manfaat Operasional</h3>
       <div class="grid2">
         <div class="card">
           <h4>🎯 Tujuan Sistem Pemantauan</h4>
-          <div class="goal"><b class="num">1</b><span><b>Pemetaan Sebaran Lahan:</b> Menyajikan sebaran spasial lahan tebu aktif dan lahan bera di Kecamatan Jatitujuh secara akurat.</span></div>
-          <div class="goal"><b class="num">2</b><span><b>Identifikasi Fase Pertumbuhan:</b> Mengklasifikasikan 4 fase utama tanaman tebu berdasarkan kondisi vegetasi citra satelit.</span></div>
+          <div class="goal"><b class="num">1</b><span><b>Pemetaan Sebaran Lahan:</b> Menyajikan sebaran spasial lahan tebu aktif dan lahan bera di wilayah kerja PT PG Rajawali II Unit Jatitujuh.</span></div>
+          <div class="goal"><b class="num">2</b><span><b>Identifikasi Fase Pertumbuhan:</b> Mengklasifikasikan 4 fase utama tanaman tebu berdasarkan citra tunggal (<i>single-date</i>) Sentinel-2 bulanan.</span></div>
           <div class="goal"><b class="num">3</b><span><b>Visualisasi Peta Interaktif:</b> Menampilkan batas setiap petak kebun lengkap dengan umur tanam, keprasan, produktivitas, dan NDVI.</span></div>
-          <div class="goal"><b class="num">4</b><span><b>Kemudahan Akses Informasi:</b> Menyediakan antarmuka web yang mudah diakses mitra lapangan tanpa perangkat lunak GIS khusus.</span></div>
+          <div class="goal"><b class="num">4</b><span><b>Kemudahan Akses Informasi:</b> Menyediakan antarmuka web yang mudah diakses tim kebun tanpa perangkat lunak GIS khusus.</span></div>
           <div class="goal"><b class="num">5</b><span><b>Dukungan Perencanaan Panen:</b> Membantu penjadwalan tebang-angkut pada fase kemasakan serta deteksi dini penurunan kondisi tanaman.</span></div>
         </div>
         <div class="card">
-          <h4>👥 Manfaat bagi Pengguna &amp; Stakeholder</h4>
+          <h4>🏭 Manfaat Operasional bagi PT PG Rajawali II Unit Jatitujuh</h4>
           <div class="role">
-            <h5>1. Pengelola Perkebunan (PT PG Rajawali II Unit Jatitujuh)</h5>
-            <p>Memantau kondisi pertumbuhan tanaman pada area perkebunan luas secara efisien tanpa terkendala survei manual, menyusun jadwal panen pada Fase 4 (Kemasakan), serta mendeteksi dini petak berkerapatan rendah.</p>
+            <h5>1. Perencanaan Tebang-Angkut (Fase 4 — Kemasakan)</h5>
+            <p>Memetakan blok desa yang siap panen optimal (NDVI ≥ 0,60) untuk menyusun jadwal tebang-angkut dan pasokan giling ke Pabrik Gula Jatitujuh secara tepat waktu.</p>
           </div>
           <div class="role y">
-            <h5>2. Penyuluh Pertanian (PPL) &amp; Petani Mitra</h5>
-            <p>Memudahkan identifikasi blok petak per kelurahan/desa untuk memantau pertumbuhan tanaman muda (Fase 2–3), mengevaluasi kebutuhan pemupukan/irigasi, serta memetakan lahan bera siap olah.</p>
+            <h5>2. Pemantauan &amp; Pemeliharaan (Fase 2–3 — Vegetatif)</h5>
+            <p>Mendeteksi dini petak tebu muda dan pemanjangan batang yang mengalami stres air, hama, atau kerapatan rendah (NDVI &lt; 0,45) untuk prioritas pemupukan dan irigasi.</p>
           </div>
           <div class="role">
-            <h5>3. Pemerintah Kecamatan &amp; Kalangan Akademisi</h5>
-            <p>Menyediakan rekapitulasi spasial luas tanam tebu vs non-tebu per desa (lengkap dengan unduhan CSV) sebagai dasar pendataan potensi produksi gula daerah dan kajian geospasial pertanian.</p>
+            <h5>3. Evaluasi Bongkar Ratoon &amp; Lahan Bera (Fase 1)</h5>
+            <p>Mengidentifikasi petak dengan produktivitas rendah atau siklus keprasan lanjut (RC-3+) serta memetakan lahan bera yang siap diolah kembali untuk musim tanam berikutnya.</p>
           </div>
         </div>
       </div>
@@ -238,6 +238,9 @@
     <aside class="side">
       <div class="box">
         <h4>🔍 Filter &amp; Query Petak Kebun</h4>
+        <p style="font-size:11px;color:#526658;margin-top:2px;margin-bottom:6px;">
+          Periode Citra: <b>21 Juli 2025</b> (Single-Date) • Update: <b>Bulanan</b>
+        </p>
         <label>1. Blok Kelurahan / Desa</label>
         <select id="s-desa"><option value="ALL">-- Semua Desa (15 Desa) --</option></select>
         <label>2. Status Lahan &amp; Fase Pertumbuhan</label>
@@ -299,14 +302,20 @@
         <div class="attr y"><h5>8. Nilai Indeks NDVI</h5><p>Skor tingkat kehijauan dan kerapatan kanopi dari citra Sentinel-2 (0,00–1,00; makin tinggi makin rimbun).</p></div>
         <div class="attr"><h5>9. Status &amp; Rekomendasi</h5><p>Kesimpulan kondisi otomatis seperti <i>Siap Panen Optimal</i>, <i>Pertumbuhan Sehat</i>, atau <i>Perlu Pemeliharaan</i>.</p></div>
       </div>
+
+      <div style="margin-top:20px;padding:14px 16px;background:#f4f7f1;border-left:4px solid #143622;border-radius:8px;font-size:13px;color:#16241b;line-height:1.6;">
+        <b>Catatan Metodologi, Siklus Pembaruan &amp; Alternatif Citra:</b><br>
+        • <b>Pembaruan Data:</b> Disarankan diperbarui <b>1 bulan sekali</b> mengikuti dinamika siklus budidaya tebu (11–14 bulan) menggunakan citra tunggal (<i>single-date</i>) paling minim awan.<br>
+        • <b>Alternatif Musim Hujan:</b> Apabila tutupan awan tinggi menghalangi citra optik <b>Sentinel-2</b>, pemantauan dapat dialihkan ke <b>citra radar Sentinel-1 (SAR)</b> yang mampu menembus awan, sedangkan <b>Landsat 8/9 (30 m)</b> digunakan sebagai pembanding historis regional.
+      </div>
     </div>
   </div>
 </section>
 
 <footer>
-  <div><h5>🌿 TEBUVISION JATITUJUH</h5><p style="line-height:1.6;">Sistem Informasi Geospasial Pemantauan Lahan Tebu dan Fase Pertumbuhan di Kecamatan Jatitujuh, Kabupaten Majalengka.</p><p style="margin-top:8px;color:#fde047;">Teknik Geodesi — Institut Teknologi Nasional Bandung</p></div>
+  <div><h5>🌿 TEBUVISION JATITUJUH</h5><p style="line-height:1.6;">Sistem Informasi Geospasial Pemantauan Lahan Tebu dan Fase Pertumbuhan di Kecamatan Jatitujuh, Kabupaten Majalengka (Wilayah Kerja PT PG Rajawali II).</p><p style="margin-top:8px;color:#fde047;">Teknik Geodesi — Institut Teknologi Nasional Bandung</p></div>
   <div><h5>Menu</h5><a onclick="go('beranda')">Beranda &amp; Tujuan</a><a onclick="go('peta')">Peta Interaktif</a><a onclick="go('panduan')">Panduan &amp; Indikator</a></div>
-  <div><h5>Data &amp; Teknologi</h5><p style="line-height:1.6;">• Citra Sentinel-2 Multispektral<br>• Batas Administrasi 15 Desa<br>• Lokasi Pabrik Gula &amp; BPP Jatitujuh</p></div>
+  <div><h5>Data &amp; Teknologi</h5><p style="line-height:1.6;">• Citra Sentinel-2 (21 Juli 2025) • Bulanan<br>• Batas Administrasi 15 Desa<br>• Lokasi Pabrik Gula &amp; BPP Jatitujuh</p></div>
 </footer>
 
 <script>
@@ -331,18 +340,16 @@
     return { c:'SEHAT', t:'Pertumbuhan Vegetatif Sehat', w:'#4ade80' };
   }
 
-  // Filter khusus untuk membuang Point maupun MultiPoint bawaan GeoJSON
   const hanyaPoligon = f => f.geometry && (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon');
 
-  const mmap = L.map('minimap', { attributionControl:false }).setView([-6.64, 108.23], 11);
+  const mmap = L.map('minimap', { attributionControl:false }).setView([-6.66, 108.25], 12);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mmap);
 
-  const fmap = L.map('fullmap').setView([-6.64, 108.23], 12);
+  const fmap = L.map('fullmap').setView([-6.66, 108.25], 12);
   const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}').addTo(fmap);
   const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');
   const lctrl = L.control.layers({ 'Citra Satelit': sat, 'Peta Jalan': osm }, {}, { position:'topright' }).addTo(fmap);
 
-  // KOORDINAT RIIL TERVERIFIKASI DI KECAMATAN JATITUJUH
   const fasilitasKebun = [
     {
       nama: 'Pabrik Gula (PG) Jatitujuh — PT PG Rajawali II',
@@ -416,7 +423,6 @@
     polyOnly.forEach(f => { const k = Number(f.properties.Kelas)||1; j[k]++; l[k] += Number(f.properties.Luas_ha)||0; });
     const totP = polyOnly.length, tebuP = j[2]+j[3]+j[4], tebuL = l[2]+l[3]+l[4], allL = tebuL + l[1];
 
-    document.getElementById('h-cnt').innerText = totP.toLocaleString('id-ID') + ' Petak';
     document.getElementById('k-poly').innerText = totP.toLocaleString('id-ID');
     document.getElementById('k-sub').innerText = `${tebuP.toLocaleString('id-ID')} petak tebu + ${j[1].toLocaleString('id-ID')} bera`;
     document.getElementById('k-tebu').innerText = fmt(tebuL);
